@@ -1,0 +1,8 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import loans_table with context %}
+{% block title %}Uitgeleend{% endblock %}
+{% block content %}
+<h1>Uitgeleend <span class="count">{{ loans|length }}</span></h1>
+<p class="hint">Uitlenen doe je vanaf de pagina van een speelgoed of van een lid.</p>
+{% if loans %}{{ loans_table(loans) }}{% else %}<p class="empty">Er is momenteel niets uitgeleend.</p>{% endif %}
+{% endblock %}

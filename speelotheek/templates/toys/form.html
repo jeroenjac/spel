@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+{% block title %}{{ 'Bewerken' if toy.id else 'Nieuw speelgoed' }}{% endblock %}
+{% block content %}
+<h1>{{ 'Speelgoed bewerken' if toy.id else 'Nieuw speelgoed' }}</h1>
+<form method="post" class="card">
+  <div class="row">
+    <label>Code <input name="code" value="{{ toy.code or '' }}" required placeholder="SP-007"></label>
+    <label class="grow">Naam <input name="name" value="{{ toy.name or '' }}" required></label>
+  </div>
+  <div class="row">
+    <label class="grow">Categorie
+      <input name="category" value="{{ toy.category or '' }}" list="categories">
+      <datalist id="categories">{% for c in categories %}<option value="{{ c }}">{% endfor %}</datalist>
+    </label>
+    <label>Leeftijd van <input type="number" name="age_min" min="0" value="{{ toy.age_min if toy.age_min is not none else '' }}"></label>
+    <label>tot <input type="number" name="age_max" min="0" value="{{ toy.age_max if toy.age_max is not none else '' }}"></label>
+  </div>
+  <label>Onderdelen <small>(één per regel; wordt gebruikt als checklist bij terugbrengen)</small>
+    <textarea name="parts" rows="5">{{ toy.parts or '' }}</textarea></label>
+  <label>Omschrijving <textarea name="description" rows="3">{{ toy.description or '' }}</textarea></label>
+  <label>Status
+    <select name="status">
+      {% for key, label in statuses.items() %}<option value="{{ key }}" {% if toy.status == key %}selected{% endif %}>{{ label }}</option>{% endfor %}
+    </select>
+  </label>
+  <div class="buttons"><button>Opslaan</button>
+    <a href="{{ url_for('toys.detail', toy_id=toy.id) if toy.id else url_for('toys.index') }}">Annuleren</a></div>
+</form>
+{% endblock %}

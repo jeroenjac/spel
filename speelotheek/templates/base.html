@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{% endblock %} · Speelotheek</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="{{ url_for('dashboard.index') }}">🧸 Speelotheek</a>
+    {% if session.logged_in or not config.APP_PASSWORD %}
+    <nav>
+      <a href="{{ url_for('dashboard.index') }}" {% if request.blueprint == 'dashboard' %}class="active"{% endif %}>Overzicht</a>
+      <a href="{{ url_for('toys.index') }}" {% if request.blueprint == 'toys' %}class="active"{% endif %}>Speelgoed</a>
+      <a href="{{ url_for('members.index') }}" {% if request.blueprint == 'members' %}class="active"{% endif %}>Leden</a>
+      <a href="{{ url_for('loans.index') }}" {% if request.blueprint == 'loans' %}class="active"{% endif %}>Uitgeleend</a>
+      {% if config.APP_PASSWORD %}<a href="{{ url_for('auth.logout') }}">Uitloggen</a>{% endif %}
+    </nav>
+    {% endif %}
+  </header>
+  <main>
+    {% for category, message in get_flashed_messages(with_categories=true) %}
+      <div class="flash {{ category }}">{{ message }}</div>
+    {% endfor %}
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>

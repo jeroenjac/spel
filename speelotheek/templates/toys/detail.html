@@ -1,0 +1,64 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import toy_status, due, loan_actions with context %}
+{% block title %}{{ toy.name }}{% endblock %}
+{% block content %}
+<div class="heading">
+  <h1>{{ toy.code }} · {{ toy.name }} {{ toy_status(toy) }}</h1>
+  <a class="button secondary" href="{{ url_for('toys.edit', toy_id=toy.id) }}">Bewerken</a>
+</div>
+
+<div class="grid">
+  <section class="card">
+    <dl>
+      <dt>Categorie</dt><dd>{{ toy.category or '–' }}</dd>
+      <dt>Leeftijd</dt><dd>{% if toy.age_min is not none %}{{ toy.age_min }}{% if toy.age_max is not none %}–{{ toy.age_max }}{% else %}+{% endif %} jaar{% else %}–{% endif %}</dd>
+      {% if toy.description %}<dt>Omschrijving</dt><dd>{{ toy.description }}</dd>{% endif %}
+    </dl>
+    {% if toy.parts %}
+    <h3>Onderdelen</h3>
+    <ul>{% for p in toy.parts.splitlines() if p.strip() %}<li>{{ p }}</li>{% endfor %}</ul>
+    {% endif %}
+  </section>
+
+  <section class="card">
+    {% if toy.loan_id %}
+      <h3>Uitgeleend</h3>
+      <p>Aan <a href="{{ url_for('members.detail', member_id=toy.member_id) }}">{{ toy.member_name }}</a>, terug op {{ due(toy.due_on) }}.</p>
+      {{ loan_actions({'id': toy.loan_id}) }}
+    {% elif toy.status == 'actief' %}
+      <h3>Uitlenen</h3>
+      <form method="post" action="{{ url_for('loans.create') }}">
+        <input type="hidden" name="toy_id" value="{{ toy.id }}">
+        <input type="hidden" name="next" value="{{ request.path }}">
+        <label>Aan lid
+          <select name="member_id" required>
+            <option value="">Kies een lid…</option>
+            {% for m in members %}<option value="{{ m.id }}">{{ m.name }}</option>{% endfor %}
+          </select>
+        </label>
+        <button>Uitlenen ({{ config.LOAN_DAYS }} dagen)</button>
+      </form>
+    {% else %}
+      <p>Dit speelgoed is {{ statuses[toy.status]|lower }} en kan niet uitgeleend worden.</p>
+    {% endif %}
+  </section>
+</div>
+
+<h2>Geschiedenis</h2>
+{% if history %}
+<table>
+  <thead><tr><th>Lid</th><th>Uitgeleend</th><th>Terug op</th><th>Teruggebracht</th><th>Opmerking</th></tr></thead>
+  <tbody>
+  {% for l in history %}
+    <tr>
+      <td><a href="{{ url_for('members.detail', member_id=l.member_id) }}">{{ l.member_name }}</a></td>
+      <td>{{ l.loaned_on|datum }}</td>
+      <td>{{ l.due_on|datum }}</td>
+      <td>{% if l.returned_on %}{{ l.returned_on|datum }}{% if not l.complete %} <span class="badge warn">incompleet</span>{% endif %}{% else %}–{% endif %}</td>
+      <td class="small">{{ l.return_notes or '' }}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}<p class="empty">Nog nooit uitgeleend.</p>{% endif %}
+{% endblock %}

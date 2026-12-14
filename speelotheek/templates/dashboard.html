@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import loans_table with context %}
+{% block title %}Overzicht{% endblock %}
+{% block content %}
+<h1>Overzicht</h1>
+<div class="stats">
+  <a class="stat" href="{{ url_for('toys.index') }}"><strong>{{ stats.toys }}</strong>speelgoed</a>
+  <a class="stat" href="{{ url_for('loans.index') }}"><strong>{{ stats.on_loan }}</strong>uitgeleend</a>
+  <div class="stat"><strong>{{ stats.in_repair }}</strong>in reparatie</div>
+  <a class="stat" href="{{ url_for('members.index') }}"><strong>{{ stats.members }}</strong>actieve leden</a>
+</div>
+
+<h2>Te laat <span class="count">{{ overdue|length }}</span></h2>
+{% if overdue %}{{ loans_table(overdue) }}{% else %}<p class="empty">Niets te laat. 🎉</p>{% endif %}
+
+<h2>Komende 7 dagen terug <span class="count">{{ due_soon|length }}</span></h2>
+{% if due_soon %}{{ loans_table(due_soon) }}{% else %}<p class="empty">Deze week hoeft niets terug.</p>{% endif %}
+{% endblock %}

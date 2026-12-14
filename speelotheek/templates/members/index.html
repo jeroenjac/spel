@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+{% block title %}Leden{% endblock %}
+{% block content %}
+<div class="heading">
+  <h1>Leden <span class="count">{{ members|length }}</span></h1>
+  <a class="button" href="{{ url_for('members.create') }}">+ Nieuw lid</a>
+</div>
+<form class="filters" method="get">
+  <input type="search" name="q" value="{{ q }}" placeholder="Zoek op naam, e-mail of telefoon">
+  <label class="check"><input type="checkbox" name="inactief" value="1" {% if show_inactive %}checked{% endif %}> Ook inactieve leden</label>
+  <button class="secondary">Filter</button>
+</form>
+{% if members %}
+<table>
+  <thead><tr><th>Naam</th><th>Telefoon</th><th>E-mail</th><th>Lid sinds</th><th>Geleend</th></tr></thead>
+  <tbody>
+  {% for m in members %}
+    <tr {% if not m.active %}class="inactive"{% endif %}>
+      <td><a href="{{ url_for('members.detail', member_id=m.id) }}">{{ m.name }}</a></td>
+      <td>{{ m.phone or '' }}</td>
+      <td>{{ m.email or '' }}</td>
+      <td>{{ m.member_since|datum }}</td>
+      <td>{{ m.open_loans }}{% if m.overdue %} <span class="badge warn">{{ m.overdue }} te laat</span>{% endif %}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}<p class="empty">Geen leden gevonden.</p>{% endif %}
+{% endblock %}
