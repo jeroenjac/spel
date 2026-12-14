@@ -1,0 +1,62 @@
+<div class="heading">
+  <h1><?= e($toy['code']) ?> · <?= e($toy['name']) ?> <?= toy_status_badge($toy) ?></h1>
+  <a class="button secondary" href="<?= e(url('toy_edit', ['id' => $toy['id']])) ?>">Bewerken</a>
+</div>
+
+<div class="grid">
+  <section class="card">
+    <dl>
+      <dt>Categorie</dt><dd><?= e($toy['category'] ?: '–') ?></dd>
+      <dt>Leeftijd</dt><dd><?= age_range($toy['age_min'], $toy['age_max'], 'jaar') ?: '–' ?></dd>
+      <?php if ($toy['description']): ?><dt>Omschrijving</dt><dd><?= e($toy['description']) ?></dd><?php endif ?>
+    </dl>
+    <?php $parts = array_filter(array_map('trim', explode("\n", (string)$toy['parts']))); ?>
+    <?php if ($parts): ?>
+      <h3>Onderdelen</h3>
+      <ul><?php foreach ($parts as $part): ?><li><?= e($part) ?></li><?php endforeach ?></ul>
+    <?php endif ?>
+  </section>
+
+  <section class="card">
+    <?php if ($toy['loan_id']): ?>
+      <h3>Uitgeleend</h3>
+      <p>Aan <a href="<?= e(url('member', ['id' => $toy['member_id']])) ?>"><?= e($toy['member_name']) ?></a>,
+         terug op <?= due_html($toy['due_on']) ?>.</p>
+      <?= loan_actions((int)$toy['loan_id']) ?>
+    <?php elseif ($toy['status'] === 'actief'): ?>
+      <h3>Uitlenen</h3>
+      <form method="post" action="<?= e(url('loan_create')) ?>">
+        <?= csrf_field() ?>
+        <input type="hidden" name="toy_id" value="<?= e($toy['id']) ?>">
+        <input type="hidden" name="next" value="<?= e(current_page()) ?>">
+        <label>Aan lid
+          <select name="member_id" required>
+            <option value="">Kies een lid…</option>
+            <?php foreach ($members as $m): ?><option value="<?= e($m['id']) ?>"><?= e($m['name']) ?></option><?php endforeach ?>
+          </select>
+        </label>
+        <button>Uitlenen (<?= (int)config()['loan_days'] ?> dagen)</button>
+      </form>
+    <?php else: ?>
+      <p>Dit speelgoed is <?= e(strtolower(TOY_STATUSES[$toy['status']] ?? $toy['status'])) ?> en kan niet uitgeleend worden.</p>
+    <?php endif ?>
+  </section>
+</div>
+
+<h2>Geschiedenis</h2>
+<?php if ($history): ?>
+<table>
+  <thead><tr><th>Lid</th><th>Uitgeleend</th><th>Terug op</th><th>Teruggebracht</th><th>Opmerking</th></tr></thead>
+  <tbody>
+  <?php foreach ($history as $l): ?>
+    <tr>
+      <td><a href="<?= e(url('member', ['id' => $l['member_id']])) ?>"><?= e($l['member_name']) ?></a></td>
+      <td><?= e(datum($l['loaned_on'])) ?></td>
+      <td><?= e(datum($l['due_on'])) ?></td>
+      <td><?php if ($l['returned_on']): ?><?= e(datum($l['returned_on'])) ?><?= (int)$l['complete'] ? '' : ' <span class="badge warn">incompleet</span>' ?><?php else: ?>–<?php endif ?></td>
+      <td class="small"><?= e($l['return_notes']) ?></td>
+    </tr>
+  <?php endforeach ?>
+  </tbody>
+</table>
+<?php else: ?><p class="empty">Nog nooit uitgeleend.</p><?php endif ?>

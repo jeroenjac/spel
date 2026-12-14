@@ -2,55 +2,74 @@
 
 _Experiment Claude Coding om een speelotheek beheer systeem te maken._
 
-Een kleine web-app voor vrijwilligers van een speelotheek: speelgoed, leden en uitleningen bijhouden.
+Een kleine web-app voor de beheerders van een speelotheek: speelgoed, leden en uitleningen bijhouden.
+Gebouwd met **PHP 8 + MySQL/MariaDB**, zonder frameworks, zodat het draait op eenvoudige webhosting
+(zoals het Cloud86 Start-pakket).
 
 ![Overzicht](docs/overzicht.png)
 
 ## Wat kan het?
 
-- **Overzicht**: wat is te laat, wat moet deze week terug (met telefoon/e-mail erbij om te bellen of mailen)
-- **Speelgoed**: catalogus met code, categorie, leeftijd en onderdelenlijst; zoeken en filteren op "beschikbaar"
+- **Overzicht**: wat is te laat, wat moet deze week terug (met telefoon/e-mail erbij)
+- **Speelgoed**: code, categorie, leeftijd en onderdelenlijst; zoeken en filteren op "beschikbaar"
 - **Leden**: gezinnen met contactgegevens, actief/inactief, uitleenhistorie
 - **Uitlenen / terugbrengen / verlengen**: bij terugbrengen verschijnt de onderdelenlijst als checklist;
   incompleet teruggebracht speelgoed kan direct op "in reparatie" gezet worden
+- **Inloggen** met één gedeeld wachtwoord voor de beheerders
 
-## Starten
+## Online zetten op Cloud86 (Plesk)
+
+1. **PHP-versie**: Websites & Domains → PHP → kies PHP 8.1 of hoger.
+2. **Database**: Databases → *Database toevoegen* (bv. `speelotheek`) met een gebruiker en wachtwoord.
+   Open daarna **phpMyAdmin**, kies de database → *Importeren* → `database/schema.sql`.
+3. **Bestanden**: zet de bestanden van deze repo in `httpdocs/`, via Plesk *Git* (koppelen aan deze
+   GitHub-repo) of via Bestandsbeheer/FTP. Je hebt dan `httpdocs/public/`, `httpdocs/app/`, enz.
+4. **Webmap**: Hosting-instellingen → *Document root* → `httpdocs/public`.
+   Zo is alleen `public/` vanaf internet bereikbaar en blijven `config.php` en de code afgeschermd.
+5. **Instellingen**: kopieer in Bestandsbeheer `config.example.php` naar `config.php` (in `httpdocs/`,
+   naast `public/`) en vul de databasegegevens en een wachtwoord voor de beheerders in.
+6. **HTTPS**: SSL/TLS-certificaten → gratis Let's Encrypt-certificaat aanzetten.
+
+Klaar: open je domein en log in met het wachtwoord uit `config.php`.
+
+> Back-ups: Cloud86 maakt elke nacht een back-up van bestanden én database (7 dagen bewaard).
+> Een eigen kopie maken kan in phpMyAdmin via *Exporteren*.
+
+## Lokaal draaien
+
+Nodig: PHP 8.1+ met de SQLite-extensie (macOS: `brew install php`). Geen MySQL nodig.
 
 ```bash
-python3 -m venv .venv
-source .venv/bin/activate
-pip install --upgrade pip      # oude pip (bv. macOS Python 3.9) kan dit project niet installeren
-pip install -e ".[dev]"
-
-flask --app speelotheek init-db --demo   # LET OP: wist bestaande data. Laat --demo weg voor een lege database
-flask --app speelotheek run --debug       # http://localhost:5000
+cp config.example.php config.php
+# zet in config.php:  'db_dsn' => 'sqlite:' . __DIR__ . '/database/speelotheek.sqlite',
+#                     'password' => '',
+php bin/init-db.php --demo        # LET OP: wist bestaande data
+php -S localhost:8000 -t public   # open http://localhost:8000
 ```
 
-Tests: `pytest`
+Tests (starten zelf een webserver met een tijdelijke SQLite-database):
 
-## Instellingen (omgevingsvariabelen)
-
-| Variabele | Betekenis | Standaard |
-|---|---|---|
-| `SPEELOTHEEK_PASSWORD` | Gedeeld wachtwoord voor vrijwilligers. Leeg = geen login. | leeg |
-| `SPEELOTHEEK_LOAN_DAYS` | Uitleentermijn in dagen | 21 |
-| `SECRET_KEY` | Flask-sessiesleutel; **zet een willekeurige waarde in productie** | `dev` |
-
-De database is één SQLite-bestand in `instance/speelotheek.sqlite`. Back-up = dat bestand kopiëren.
+```bash
+tests/run.sh
+```
 
 ## Opbouw
 
 ```
-speelotheek/
-  __init__.py     app-factory en instellingen
-  schema.sql      database (members, toys, loans)
-  db.py           databaseverbinding + `init-db` commando
-  auth.py         eenvoudige login met gedeeld wachtwoord
-  dashboard.py    overzichtspagina
-  toys.py         speelgoed
-  members.py      leden
-  loans.py        uitlenen, terugbrengen, verlengen
-  templates/      Jinja-pagina's
-  static/         CSS
-tests/            pytest
+public/            ← het enige deel dat vanaf internet bereikbaar is
+  index.php        ingang: kiest de pagina op basis van ?p=...
+  style.css
+app/
+  bootstrap.php    instellingen laden
+  db.php           databaseverbinding, schema en voorbeelddata
+  helpers.php      kleine hulpfuncties (escapen, formulieren, datums, CSRF)
+  pages.php        alle pagina's: overzicht, speelgoed, leden, uitleningen, login
+  view_helpers.php herbruikbare stukjes HTML
+  views/           de HTML-templates
+database/schema.sql  de tabellen (import via phpMyAdmin)
+bin/init-db.php      tabellen aanmaken via de commandline
+tests/               end-to-end tests
+config.example.php   voorbeeldinstellingen → kopieer naar config.php
 ```
+
+De eerdere Python/Flask-proefversie staat in Git onder de tag `python-proefversie`.
