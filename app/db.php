@@ -75,6 +75,9 @@ function seed_demo(): void
     ] as $t) {
         q('INSERT INTO toys (code, name, category, age_min, age_max, parts) VALUES (?, ?, ?, ?, ?, ?)', $t);
     }
+    q('INSERT INTO news (title, body, published_on) VALUES (?, ?, ?)',
+      ['Welkom op de nieuwe website', "Vanaf nu staat al ons speelgoed online.\n\nKijk op https://example.org voor meer.", add_days($today, -2)]);
+    q('INSERT INTO news (title, body, published_on) VALUES (?, ?, ?)', ['Toekomstig bericht', 'Nog niet zichtbaar.', add_days($today, 5)]);
     $loan = 'INSERT INTO loans (toy_id, member_id, loaned_on, due_on, open_toy_id) VALUES (?, ?, ?, ?, ?)';
     q($loan, [1, 1, add_days($today, -10), add_days($today, 11), 1]);
     q($loan, [4, 2, add_days($today, -30), add_days($today, -9), 4]);

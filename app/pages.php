@@ -133,27 +133,43 @@ function save_toy(?int $id): void
 {
     check_csrf();
     [$data, $errors] = toy_form_data();
+    $current = $id ? q_one('SELECT image FROM toys WHERE id = ?', [$id])['image'] : null;
+    $image = $current;
     if (!$errors) {
-        $values = array_values($data);
+        try {
+            $uploaded = save_uploaded_image('image', 'speelgoed', $data['code']);
+            if ($uploaded || post('remove_image') === '1') {
+                $image = $uploaded;
+            }
+        } catch (RuntimeException $e) {
+            $errors[] = $e->getMessage();
+        }
+    }
+    if (!$errors) {
+        $values = [...array_values($data), $image];
         try {
             if ($id === null) {
-                q('INSERT INTO toys (code, name, category, age_min, age_max, parts, description, status)
-                   VALUES (?, ?, ?, ?, ?, ?, ?, ?)', $values);
+                q('INSERT INTO toys (code, name, category, age_min, age_max, parts, description, status, image)
+                   VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)', $values);
                 $id = (int)db()->lastInsertId();
                 flash("{$data['name']} toegevoegd.");
             } else {
                 q('UPDATE toys SET code = ?, name = ?, category = ?, age_min = ?, age_max = ?, parts = ?,
-                   description = ?, status = ? WHERE id = ?', [...$values, $id]);
+                   description = ?, status = ?, image = ? WHERE id = ?', [...$values, $id]);
                 flash('Wijzigingen opgeslagen.');
+            }
+            if ($current !== $image) {
+                delete_upload('speelgoed', $current);
             }
             redirect(url('toy', ['id' => $id]));
         } catch (PDOException $e) {
             if (!is_duplicate($e)) throw $e;
             $errors[] = "Code {$data['code']} bestaat al.";
+            if ($image !== $current) delete_upload('speelgoed', $image);
         }
     }
     foreach ($errors as $error) flash($error, 'error');
-    render('toys/form', ['toy' => ['id' => $id] + $data, 'categories' => toy_categories()],
+    render('toys/form', ['toy' => ['id' => $id, 'image' => $current] + $data, 'categories' => toy_categories()],
         $id ? 'Speelgoed bewerken' : 'Nieuw speelgoed');
 }
 
@@ -339,4 +355,142 @@ function page_loan_extend(): void
     q('UPDATE loans SET due_on = ? WHERE id = ?', [$due, $loan['id']]);
     flash("{$loan['toy_name']} verlengd tot " . datum($due) . '.');
     redirect_back(url('loans'));
+}
+
+// ---------------------------------------------------------------- nieuws (website)
+
+function find_news(): array
+{
+    return q_one('SELECT * FROM news WHERE id = ?', [(int)($_GET['id'] ?? 0)]) ?? not_found();
+}
+
+function page_news(): void
+{
+    render('news/index', ['items' => q_all('SELECT * FROM news ORDER BY published_on DESC, id DESC')], 'Nieuws');
+}
+
+function save_news(?array $item): void
+{
+    check_csrf();
+    $data = ['title' => post('title'), 'body' => post('body'), 'published_on' => post('published_on') ?: today()];
+    $errors = [];
+    if ($data['title'] === '') $errors[] = 'Titel is verplicht.';
+    if ($data['body'] === '') $errors[] = 'Tekst is verplicht.';
+    if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $data['published_on'])) $errors[] = 'Ongeldige datum.';
+    $current = $item['image'] ?? null;
+    $image = $current;
+    if (!$errors) {
+        try {
+            $uploaded = save_uploaded_image('image', 'nieuws', $data['title']);
+            if ($uploaded || post('remove_image') === '1') $image = $uploaded;
+        } catch (RuntimeException $e) {
+            $errors[] = $e->getMessage();
+        }
+    }
+    if ($errors) {
+        foreach ($errors as $error) flash($error, 'error');
+        render('news/form', ['item' => ['id' => $item['id'] ?? null, 'image' => $current] + $data],
+            $item ? 'Bericht bewerken' : 'Nieuw bericht');
+        return;
+    }
+    if ($item === null) {
+        q('INSERT INTO news (title, body, published_on, image) VALUES (?, ?, ?, ?)', [...array_values($data), $image]);
+        flash('Bericht geplaatst.');
+    } else {
+        q('UPDATE news SET title = ?, body = ?, published_on = ?, image = ? WHERE id = ?',
+          [...array_values($data), $image, $item['id']]);
+        if ($current !== $image) delete_upload('nieuws', $current);
+        flash('Bericht opgeslagen.');
+    }
+    redirect(url('news'));
+}
+
+function page_news_new(): void
+{
+    if (is_post()) {
+        save_news(null);
+        return;
+    }
+    render('news/form', ['item' => ['id' => null, 'published_on' => today()]], 'Nieuw bericht');
+}
+
+function page_news_edit(): void
+{
+    $item = find_news();
+    if (is_post()) {
+        save_news($item);
+        return;
+    }
+    render('news/form', ['item' => $item], 'Bericht bewerken');
+}
+
+function page_news_delete(): void
+{
+    if (!is_post()) not_found();
+    check_csrf();
+    $item = find_news();
+    q('DELETE FROM news WHERE id = ?', [$item['id']]);
+    delete_upload('nieuws', $item['image']);
+    flash("Bericht \"{$item['title']}\" verwijderd.");
+    redirect(url('news'));
+}
+
+// ---------------------------------------------------------------- agenda (website)
+
+function page_events(): void
+{
+    render('events/index', [
+        'upcoming' => q_all('SELECT * FROM events WHERE event_date >= ? ORDER BY event_date', [today()]),
+        'past' => q_all('SELECT * FROM events WHERE event_date < ? ORDER BY event_date DESC', [today()]),
+    ], 'Agenda');
+}
+
+function page_event_create(): void
+{
+    if (!is_post()) not_found();
+    check_csrf();
+    $date = post('event_date');
+    $until = post('until') ?: $date;
+    $closed = post('closed') === '1' ? 1 : 0;
+    $title = post('title') ?: ($closed ? 'Gesloten' : '');
+    if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $date) || !preg_match('/^\d{4}-\d{2}-\d{2}$/', $until) || $until < $date) {
+        flash('Kies een geldige datum.', 'error');
+    } elseif ($title === '') {
+        flash('Omschrijving is verplicht.', 'error');
+    } else {
+        // Bij een periode (bv. een vakantie) komt er één regel per openingsdag in die periode.
+        $days = $date === $until ? [$date] : opening_days_between($date, $until);
+        if (!$days) {
+            flash('In die periode valt geen openingsdag.', 'error');
+            redirect(url('events'));
+        }
+        foreach ($days as $day) {
+            q('INSERT INTO events (event_date, title, closed) VALUES (?, ?, ?)', [$day, $title, $closed]);
+        }
+        flash(count($days) === 1 ? 'Toegevoegd aan de agenda.' : count($days) . ' zaterdagen toegevoegd aan de agenda.');
+    }
+    redirect(url('events'));
+}
+
+function page_event_delete(): void
+{
+    if (!is_post()) not_found();
+    check_csrf();
+    q('DELETE FROM events WHERE id = ?', [(int)($_GET['id'] ?? 0)]);
+    flash('Verwijderd uit de agenda.');
+    redirect(url('events'));
+}
+
+/** Alle openingsdagen (bv. zaterdagen) tussen twee datums, inclusief. */
+function opening_days_between(string $from, string $until): array
+{
+    $days = [];
+    $d = new DateTimeImmutable($from);
+    while ($d->format('Y-m-d') <= $until) {
+        if ((int)$d->format('N') === (int)config()['opening_day']) {
+            $days[] = $d->format('Y-m-d');
+        }
+        $d = $d->modify('+1 day');
+    }
+    return $days;
 }

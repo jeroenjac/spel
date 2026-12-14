@@ -11,6 +11,7 @@ cat > "$tmp/config.php" <<PHP
   'db_dsn' => '${DB_DSN:-sqlite:$tmp/test.sqlite}',
   'db_user' => '${DB_USER:-}', 'db_pass' => '${DB_PASS:-}',
   'password' => '', 'loan_days' => 21,
+  'uploads_path' => '$tmp/uploads',
 ];
 PHP
 export SPEELOTHEEK_CONFIG="$tmp/config.php"

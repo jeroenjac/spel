@@ -3,6 +3,8 @@
 -- LET OP: bestaande tabellen worden gewist.
 
 DROP TABLE IF EXISTS loans;
+DROP TABLE IF EXISTS news;
+DROP TABLE IF EXISTS events;
 DROP TABLE IF EXISTS toys;
 DROP TABLE IF EXISTS members;
 
@@ -26,6 +28,7 @@ CREATE TABLE toys (
     age_max     INT          NULL,
     parts       TEXT         NULL,                 -- onderdelen, één per regel
     description TEXT         NULL,
+    image       VARCHAR(255) NULL,                 -- bestandsnaam in public/uploads/speelgoed/
     status      VARCHAR(20)  NOT NULL DEFAULT 'actief'  -- actief / reparatie / afgevoerd
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
@@ -41,4 +44,21 @@ CREATE TABLE loans (
     open_toy_id  INT  NULL UNIQUE,                 -- = toy_id zolang uitgeleend: voorkomt dubbel uitlenen
     FOREIGN KEY (toy_id) REFERENCES toys(id),
     FOREIGN KEY (member_id) REFERENCES members(id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- Nieuwsberichten op de website.
+CREATE TABLE news (
+    id           INT AUTO_INCREMENT PRIMARY KEY,
+    title        VARCHAR(200) NOT NULL,
+    body         TEXT         NOT NULL,
+    published_on DATE         NOT NULL,
+    image        VARCHAR(255) NULL                 -- bestandsnaam in public/uploads/nieuws/
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- Agenda: bijzondere data. Gewone openingen (elke zaterdag) staan in config.php.
+CREATE TABLE events (
+    id         INT AUTO_INCREMENT PRIMARY KEY,
+    event_date DATE         NOT NULL,
+    title      VARCHAR(200) NOT NULL,
+    closed     TINYINT      NOT NULL DEFAULT 0     -- 1 = speelotheek gesloten op deze dag
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

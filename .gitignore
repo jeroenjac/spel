@@ -1,2 +1,4 @@
 config.php
 database/*.sqlite
+public/uploads/*/*
+!public/uploads/*/.gitkeep

@@ -67,3 +67,8 @@ fieldset { border: 1px solid var(--border); border-radius: 8px; margin: 0 0 1rem
 dl { display: grid; grid-template-columns: max-content 1fr; gap: .4rem 1rem; margin: 0; }
 dt { color: var(--muted); }
 dd { margin: 0; white-space: pre-line; }
+.brand small { font-weight: 400; opacity: .8; font-size: .8rem; }
+.current-image { display: flex; align-items: center; gap: 1rem; margin-bottom: 1rem; }
+.current-image img { width: 120px; height: 120px; object-fit: cover; border-radius: 8px; border: 1px solid var(--border); }
+.toy-photo { width: 100%; max-height: 280px; object-fit: contain; border-radius: 8px; margin-bottom: 1rem; background: #f4efe7; }
+.heading > div { display: flex; gap: .5rem; }

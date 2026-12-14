@@ -1,32 +1,20 @@
 <?php
 declare(strict_types=1);
-// Enige ingang van de app. De pagina komt uit ?p=..., bv. index.php?p=toys
+// Ingang van de publieke website. De pagina komt uit ?p=..., bv. index.php?p=speelgoed
+// Het beheer staat in de map beheer/.
 
+const ROOT_REL = '';
+const SITE = true;
 require dirname(__DIR__) . '/app/bootstrap.php';
-require dirname(__DIR__) . '/app/pages.php';
+require dirname(__DIR__) . '/app/pages.php';   // voor opening_days_between()
+require dirname(__DIR__) . '/app/site.php';
 
-session_set_cookie_params([
-    'httponly' => true,
-    'samesite' => 'Lax',
-    'secure' => !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off',
-]);
-session_name('speelotheek');
-session_start();
-
-$routes = [
-    'login', 'logout', 'dashboard',
-    'toys', 'toy', 'toy_new', 'toy_edit',
-    'members', 'member', 'member_new', 'member_edit',
-    'loans', 'loan_create', 'loan_return', 'loan_extend',
-];
-$page = (string)($_GET['p'] ?? 'dashboard');
-if (!in_array($page, $routes, true)) {
-    not_found();
-}
-
-$loginRequired = config()['password'] !== '';
-if ($loginRequired && empty($_SESSION['logged_in']) && $page !== 'login') {
-    redirect(url('login'));
-}
-
-('page_' . $page)();
+dispatch([
+    'home' => 'site_home',
+    'agenda' => 'site_agenda',
+    'hoe-werkt-het' => 'site_how',
+    'speelgoed' => 'site_toys',
+    'nieuws' => 'site_news',
+    'vrijwilligers' => 'site_volunteers',
+    'contact' => 'site_contact',
+], 'home');

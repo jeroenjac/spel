@@ -16,4 +16,13 @@ return [
 
     // Uitleentermijn in dagen.
     'loan_days' => 21,
+
+    // Website
+    'site_name'     => 'Speel-o-theek Maarn-Maarsbergen',
+    'tagline'       => 'Kom op zaterdagochtend speelgoed lenen!',
+    'email'         => 'speelotheekmm@gmail.com',
+    'opening_day'   => 6,                  // 1 = maandag … 6 = zaterdag, 7 = zondag
+    'opening_hours' => '10:00 – 11:30',
+    'facebook'      => 'https://facebook.com/speelotheekmm',
+    'instagram'     => 'https://instagram.com/speelotheek_mm',
 ];

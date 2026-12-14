@@ -1,14 +1,18 @@
 <div class="heading">
   <h1><?= e($toy['code']) ?> · <?= e($toy['name']) ?> <?= toy_status_badge($toy) ?></h1>
-  <a class="button secondary" href="<?= e(url('toy_edit', ['id' => $toy['id']])) ?>">Bewerken</a>
+  <div>
+    <a class="button secondary" href="<?= e(asset('index.php?' . http_build_query(['p' => 'speelgoed', 'id' => $toy['id']]))) ?>" target="_blank">Op website ↗</a>
+    <a class="button secondary" href="<?= e(url('toy_edit', ['id' => $toy['id']])) ?>">Bewerken</a>
+  </div>
 </div>
 
 <div class="grid">
   <section class="card">
+    <?php if ($toy['image']): ?><img class="toy-photo" src="<?= e(upload_url('speelgoed', $toy['image'])) ?>" alt=""><?php endif ?>
     <dl>
       <dt>Categorie</dt><dd><?= e($toy['category'] ?: '–') ?></dd>
       <dt>Leeftijd</dt><dd><?= age_range($toy['age_min'], $toy['age_max'], 'jaar') ?: '–' ?></dd>
-      <?php if ($toy['description']): ?><dt>Omschrijving</dt><dd><?= e($toy['description']) ?></dd><?php endif ?>
+      <?php if ($toy['description']): ?><dt>Omschrijving</dt><dd><?= rich_text($toy['description']) ?></dd><?php endif ?>
     </dl>
     <?php $parts = array_filter(array_map('trim', explode("\n", (string)$toy['parts']))); ?>
     <?php if ($parts): ?>
