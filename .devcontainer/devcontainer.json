@@ -4,9 +4,10 @@
   "image": "mcr.microsoft.com/devcontainers/php:8.3",
   "containerEnv": { "XDEBUG_MODE": "off" },
   "postCreateCommand": "bash .devcontainer/setup.sh",
-  "postStartCommand": "nohup php -S 0.0.0.0:8000 -t public > /tmp/php-server.log 2>&1 &",
+  // Start de webserver zodra de editor verbonden is; blijft draaien in een eigen terminal.
+  "postAttachCommand": { "speelotheek": "php -S 0.0.0.0:8000 -t public" },
   "forwardPorts": [8000],
   "portsAttributes": {
-    "8000": { "label": "Speelotheek", "onAutoForward": "openBrowser" }
+    "8000": { "label": "Speelotheek", "onAutoForward": "openPreview" }
   }
 }

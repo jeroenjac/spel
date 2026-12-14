@@ -39,7 +39,9 @@ Klaar: open je domein en log in met het wachtwoord uit `config.php`.
 
 1. Ga op GitHub naar deze repo → groene knop **Code** → tab **Codespaces** → **Create codespace on main**.
 2. Wacht een paar minuten. PHP en een demodatabase worden automatisch klaargezet en de app wordt gestart.
-3. De app opent in een nieuw tabblad. Gebeurt dat niet: onderaan tabblad **Ports** → bij poort 8000 op het 🌐-icoontje.
+3. De app opent in een voorbeeldvenster in de editor. In een eigen browsertabblad: onderaan tabblad **Ports** →
+   bij poort 8000 op het 🌐-icoontje. Staat poort 8000 er niet bij, typ dan in de terminal:
+   `php -S 0.0.0.0:8000 -t public`
 
 Gratis tot ca. 60 uur per maand. Een Codespace stopt vanzelf na 30 minuten niets doen; weggooien kan via
 github.com/codespaces. Begin je opnieuw met lege voorbeelddata: verwijder `database/speelotheek.sqlite`
