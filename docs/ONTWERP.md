@@ -1,0 +1,224 @@
+# Ontwerp: website en uitleensysteem Speel-o-theek Maarn-Maarsbergen
+
+| | |
+|---|---|
+| **Status** | Concept, ter bespreking in het bestuur |
+| **Versie** | 0.1, 14 december 2026 |
+| **Opgesteld door** | Claude (AI-assistent), in opdracht van het bestuur |
+
+Dit document beschrijft de technische keuzes voor een nieuwe website met uitleensysteem: welke
+techniek, welke hosting, en wat er nog geregeld moet worden voordat het live kan. Het functionele
+deel (wat het systeem precies moet kunnen) volgt later, op basis van onze huidige Google Sheet en
+werkwijze.
+
+Wat nu in deze repository staat, is een **proefversie** om ideeën aan te toetsen. Het is nog niet
+klaar voor gebruik met echte ledengegevens.
+
+---
+
+## 1. Aanleiding
+
+- De huidige website draait op WordPress met een webwinkel-plugin (WooCommerce) als catalogus en
+  diverse andere plugins. Dat vraagt voortdurend updates en past niet goed bij een uitleenbibliotheek.
+- De uitleenadministratie zit in een Google Sheet. We willen naar een echte, eenvoudige webapplicatie
+  met een database.
+- Het initiatief van SpeelotheekSoftware, waarvoor wij de pilot-speelotheek waren, is gestopt.
+
+## 2. Uitgangspunten
+
+**Omvang**
+
+| | Aantal |
+|---|---|
+| Speelgoed | ca. 100–250 stuks |
+| Leden (gezinnen) | ca. 30 |
+| Beheerders | 8, meestal vanaf één pc bij de uitleen |
+| Openingen | wekelijks, zaterdagochtend |
+
+**Eisen**
+
+1. **Eenvoudig.** Een kleine database met eenvoudige handelingen en een website.
+2. **Goedkoop.** Hosting in de orde van enkele euro's per maand.
+3. **Gegevens in de EU,** in verband met de AVG: we bewaren namen, adressen en telefoonnummers.
+4. **Geen lock-in.** We moeten zonder hulp van één leverancier kunnen verhuizen of stoppen.
+5. **Betrouwbaar.** Telefonische support is niet nodig.
+6. **Beheerbaar zonder ontwikkelaar of AI.** Na de bouwfase moet het onderhoud te doen zijn zonder
+   grote aanpassingen, zonder vaste ontwikkelaar en zonder doorlopend abonnement op een AI-assistent.
+
+## 3. Overwogen oplossingen
+
+| Optie | Oordeel | Reden |
+|---|---|---|
+| Google Sheet verbeteren, of een Google Apps Script-app erop | ❌ Afgevallen | We willen juist van de Sheet af |
+| WordPress + plugins (huidige site) | ❌ Afgevallen | Veel onderhoud, groot doelwit voor aanvallen, webwinkel is geen uitleensysteem |
+| SpeelotheekSoftware | ❌ Vervallen | Initiatief gestopt |
+| Lend Engine (kant-en-klaar pakket voor uitleenbibliotheken, VK) | ⏸ Optie, niet uitgewerkt | Kort bekeken; lijkt veel werk om geschikt te maken. Kosten, Nederlandse taal en dataopslag niet onderzocht |
+| Eigen app in Python | ❌ Afgevallen | Draait niet op goedkope standaardhosting (bij Cloud86 pas vanaf een VPS van ca. €205/maand) |
+| **Eigen app in PHP + MySQL op gedeelde webhosting** | ✅ **Voorstel** | Zie hieronder |
+
+**Waarom PHP + MySQL**
+
+- Draait bij vrijwel elke hoster, ook in de goedkoopste pakketten. Daardoor is verhuizen eenvoudig.
+- Geen frameworks en geen externe codepakketten. Er hoeft dus niets bijgehouden te worden behalve
+  PHP zelf, en dat doet de hoster.
+- Kleine, leesbare code: de proefversie is ca. 2.400 regels, inclusief website, beheer en tests.
+- PHP en MySQL zijn gangbaar: veel vrijwilligers en freelancers kennen het.
+
+**Het belangrijkste nadeel** is dat het maatwerk is. De kennis zit bij weinig mensen. Dat vangen we
+op met eenvoud, automatische tests en een onderhoudshandleiding (zie §8).
+
+## 4. Opbouw van de oplossing
+
+```mermaid
+flowchart LR
+    B[Bezoekers] -->|website| S
+    V[8 beheerders] -->|/beheer/, met inlog| S
+    subgraph H[Webhosting in de EU]
+      S[PHP-applicatie] --> D[(MySQL-database)]
+      S --> F[Foto's]
+    end
+    G[GitHub: code en documentatie] -->|nieuwe versie online zetten| S
+    H -->|back-up| K[Eigen back-up op tweede plek]
+```
+
+- **Eén applicatie** voor de publieke website én het beheer. Wat je in het beheer aanpast, staat
+  meteen op de website.
+- **Database (MySQL/MariaDB)** met speelgoed, leden, uitleningen, nieuws en agenda.
+- **Foto's** als bestanden op de server, automatisch verkleind bij het uploaden.
+- **GitHub** bewaart de code, de geschiedenis van alle wijzigingen en deze documentatie.
+- **Proberen zonder installatie:** via GitHub Codespaces draait een testversie in de browser.
+- **Instellingen en wachtwoorden** staan in een apart bestand op de server, niet in GitHub.
+
+## 5. Hosting
+
+Alle drie de kandidaten zijn geschikt: PHP 8, MySQL, data in de EU, maandelijks opzegbaar, met
+dagelijkse back-ups. Het verschil is klein.
+
+| | Cloud86 Start | Hetzner Webhosting S | netcup Webhosting 1000 |
+|---|---|---|---|
+| Land datacenter | Nederland (Groningen) | Duitsland / Finland | Duitsland / Oostenrijk |
+| Prijs per jaar (indicatie) | ca. €47 maandelijks, ca. €23 bij 3 jaar vooruit | ca. €20–23 + €8 eenmalig | ca. €27, inclusief domein |
+| SSH-toegang | ✅ | ❌ | ✅ |
+| Beheeromgeving | Plesk (gebruiksvriendelijk) | konsoleH | WCP (wat stroever) |
+| Domeinnaam | apart | apart (ca. €10–15/jaar) | inbegrepen |
+
+Prijzen komen uit vergelijkingssites en moeten op de sites van de hosters zelf gecontroleerd
+worden. Alle prijzen excl. btw, tenzij anders vermeld.
+
+**Advies:** begin met **een proefmaand bij Cloud86 Start**. Het is maandelijks opzegbaar, heeft SSH
+en Plesk, en de installatie-instructies zijn daarop afgestemd. Valt het tegen, dan is Hetzner het
+alternatief.
+
+**Wat we in de proefmaand controleren** (dit kon niet op afstand worden nagegaan):
+
+- [ ] De webmap (document root) is in te stellen op de map `public/`.
+- [ ] PHP 8.1 of nieuwer beschikbaar, en zelf te kiezen.
+- [ ] `.htaccess` wordt gerespecteerd (afscherming van mappen).
+- [ ] Database aanmaken en importeren via phpMyAdmin werkt.
+- [ ] SSH werkt, en het importscript van de oude site draait.
+- [ ] Back-ups: wat wordt er bewaard, hoe lang, en hoe zet je iets terug?
+- [ ] HTTPS via Let's Encrypt werkt.
+- [ ] Verwerkersovereenkomst (AVG) is beschikbaar.
+
+**Domeinnaam:** `speelotheekmm.com` staat nu bij WordPress.com en moet verhuisd worden.
+
+## 6. Niet-functionele eisen
+
+| Onderwerp | Eis |
+|---|---|
+| **Beveiliging** | Persoonlijke accounts per beheerder, wachtwoorden versleuteld opgeslagen, blokkade na herhaald mislukte inlogpogingen, sessie verloopt na inactiviteit. Alleen HTTPS. Beveiligingsheaders. Bescherming tegen de bekende webaanvallen (CSRF, XSS, SQL-injectie). In de uploadmap kan geen code worden uitgevoerd. |
+| **Privacy (AVG)** | Ledengegevens alleen zichtbaar in het beheer, nooit op de website. Data in de EU. Verwerkersovereenkomst met de hoster. Vastleggen wie wat wijzigt. Leden kunnen verwijderd worden. Geen echte ledengegevens in GitHub, tests of testomgevingen. |
+| **Beschikbaarheid** | Geen harde eis: als de site een uur plat ligt, is dat vervelend maar niet ernstig. Wel binnen een dag merken én oplossen. |
+| **Back-up en herstel** | Dagelijks bij de hoster, plus wekelijks een eigen kopie (database + foto's) op een tweede plek. Maximaal een week gegevens kwijt. Herstelprocedure beschreven en minstens één keer geoefend. |
+| **Prestaties** | Pagina's binnen 1 seconde; ruim voldoende bij deze omvang. |
+| **Onderhoudbaarheid** | Geen externe codepakketten. Automatische tests bij elke wijziging en maandelijks. Onderhoudshandleiding in gewone taal. |
+| **Overdraagbaarheid** | Alleen standaard PHP en MySQL. Verhuizen naar een andere hoster binnen een dagdeel. |
+| **Gebruik** | Werkt in een gewone browser op pc, tablet en telefoon. Nederlandse taal. |
+
+## 7. Openstaande IT-punten
+
+Uit een kritische review van de proefversie. Punten 1–5 moeten opgelost zijn vóór livegang.
+
+| # | Punt | Ernst | Wat er nodig is |
+|---|---|---|---|
+| 1 | Database-wijzigingen niet veilig: het enige script wist alle tabellen | 🔴 | Genummerde wijzigingsscripts die één keer en in volgorde draaien; wis-commando weigert op de live-server |
+| 2 | Eén gedeeld wachtwoord, onbeperkt proberen, sessie verloopt niet | 🔴 | Persoonlijke accounts, versleutelde wachtwoorden, blokkade, time-out; eventueel tweestapsverificatie |
+| 3 | Geen foutafhandeling en geen bewaking | 🔴 | Nette foutpagina's, logbestand, gratis uptime-check die mailt |
+| 4 | Veiligheid hangt af van de instelling van de webmap bij de hoster | 🔴 | Controleren in de proefmaand; app ook veilig maken als het niet kan |
+| 5 | Geen eigen back-up, herstel nooit geoefend | 🔴 | Wekelijkse eigen back-up, herstelprocedure, één keer oefenen |
+| 6 | Online zetten is handwerk, geen testsite | 🟠 | Vaste procedure vanuit GitHub, terug naar vorige versie mogelijk, apart testadres |
+| 7 | Tests draaien niet automatisch | 🟠 | Automatische tests op GitHub op alle ondersteunde PHP-versies |
+| 8 | Lokaal SQLite, online MySQL | 🟠 | Overwegen: ook in de testomgeving MySQL |
+| 9 | HTTPS niet afgedwongen, geen beveiligingsheaders | 🟠 | Toevoegen |
+| 10 | AVG: geen vastlegging van wijzigingen, geen verwerkersovereenkomst | 🟠 | Toevoegen en regelen |
+| 11 | Kennis bij weinig mensen | 🟠 | Eenvoud houden, onderhoudshandleiding, minstens twee mensen ingewerkt |
+
+## 8. Beheer en onderhoud na de bouw
+
+| Wat | Hoe vaak | Wie |
+|---|---|---|
+| Beveiligingsupdates van server, webserver en database | doorlopend | hoster (automatisch) |
+| Automatische tests op nieuwe PHP-versies | maandelijks + bij elke wijziging | GitHub (automatisch, mailt bij een fout) |
+| Controleren of de eigen back-up er is | maandelijks | beheerder |
+| Terugzetten van een back-up oefenen | jaarlijks | beheerder |
+| Nieuwe PHP-versie aanzetten bij de hoster | ca. eens per 2–3 jaar | beheerder, volgens de handleiding |
+| Accounts van vertrokken vrijwilligers verwijderen | bij vertrek | bestuur |
+| Domeinnaam en hosting verlengen | jaarlijks | penningmeester |
+
+Als er toch iets aangepast moet worden: een vrijwilliger met wat PHP-kennis, een freelancer voor een
+paar uur, of een AI-assistent met de foutmelding van de tests erbij. Omdat de code klein is en de tests
+laten zien of alles nog werkt, is dat overzichtelijk werk.
+
+## 9. Functioneel ontwerp (nog te doen)
+
+Dit deel werken we uit op basis van onze huidige Google Sheet en werkwijze. Onderwerpen:
+
+- **Werkwijze aan de uitleen:** uitlenen, terugbrengen, controleren op onderdelen, verlengen.
+- **Leden en abonnementen:** jaarabonnement €35, vrijwilligers €20, instellingen €40; elk een jaar
+  geldig.
+- **Regels:** maximaal 3 stuks per gezin, 8 voor scholen, instellingen en gastouders; boete €0,50 per
+  stuk per week te laat; schadevergoeding 25–50% van de nieuwwaarde.
+- **Beheerders en rechten:** wie mag wat?
+- **Website:** welke pagina's, en welke teksten moeten via het beheer te bewerken zijn?
+- **E-mail:** herinneringen bij te laat terugbrengen?
+- **Gegevens overzetten** uit de Google Sheet en de oude website.
+
+De tarieven en regels hierboven komen van de huidige website en moeten bevestigd worden.
+
+## 10. Planning
+
+| Fase | Inhoud | Status |
+|---|---|---|
+| 0. Proefversie | Laten zien wat kan; website en beheer in PHP | ✅ Klaar |
+| 1. Technisch ontwerp | Dit document, besluit over techniek en hosting | 🔄 Nu |
+| 2. Proefmaand hosting | Checklist §5 afwerken, hoster kiezen | ⏳ |
+| 3. Functioneel ontwerp | §9 uitwerken met Google Sheet en werkwijze | ⏳ |
+| 4. IT-basis bouwen | Punten 1–7 uit §7, onderhoudshandleiding | ⏳ |
+| 5. Functies bouwen | Volgens het functioneel ontwerp, in kleine stappen | ⏳ |
+| 6. Overstap | Gegevens overzetten, domein verhuizen, beheerders instrueren | ⏳ |
+
+Bij elke fase geldt: eerst een plan afstemmen, dan pas bouwen.
+
+## 11. Besluiten voor het bestuur
+
+1. Akkoord met een eigen systeem in PHP + MySQL op gedeelde hosting (§3)?
+2. Akkoord met een proefmaand bij Cloud86 Start (§5)? Kosten: enkele euro's.
+3. Wie wordt eigenaar van de hosting, de domeinnaam en het GitHub-account? Bij voorkeur
+   een account van de vereniging, niet van één persoon.
+4. Wie (minimaal twee mensen) wordt technisch aanspreekpunt en leert het onderhoud?
+5. Lend Engine verder onderzoeken, of definitief laten vallen?
+
+## Bijlage: begrippen
+
+| Begrip | Betekenis |
+|---|---|
+| **PHP** | Programmeertaal voor websites; ook WordPress is erin geschreven |
+| **MySQL / MariaDB** | Database waarin de gegevens staan |
+| **Gedeelde webhosting** | Een plek op een server van een hoster, die het onderhoud van de server doet |
+| **VPS** | Een eigen virtuele server, die je zelf moet bijhouden; voor ons niet nodig |
+| **GitHub** | Website waar de code en de documentatie bewaard worden, met alle wijzigingen |
+| **Codespaces** | Een testcomputer in de browser, via GitHub |
+| **SSH** | Toegang tot de server via commando's; handig, niet noodzakelijk |
+| **Document root / webmap** | De map op de server die vanaf internet bereikbaar is |
+| **CSRF, XSS** | Bekende aanvallen op websites waartegen de app beschermd is |
+| **AVG** | Algemene verordening gegevensbescherming (privacywet) |
