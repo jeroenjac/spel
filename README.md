@@ -19,6 +19,7 @@ Een kleine web-app voor vrijwilligers van een speelotheek: speelgoed, leden en u
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
+pip install --upgrade pip      # oude pip (bv. macOS Python 3.9) kan dit project niet installeren
 pip install -e ".[dev]"
 
 flask --app speelotheek init-db --demo   # LET OP: wist bestaande data. Laat --demo weg voor een lege database
