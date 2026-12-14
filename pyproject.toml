@@ -2,7 +2,7 @@
 name = "speelotheek"
 version = "0.1.0"
 description = "Beheer-app voor een speelotheek: speelgoed, leden en uitleningen"
-requires-python = ">=3.10"
+requires-python = ">=3.9"
 dependencies = ["flask>=3.0"]
 
 [project.optional-dependencies]
