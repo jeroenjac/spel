@@ -72,4 +72,4 @@ tests/               end-to-end tests
 config.example.php   voorbeeldinstellingen → kopieer naar config.php
 ```
 
-De eerdere Python/Flask-proefversie staat in Git onder de tag `python-proefversie`.
+De eerdere Python/Flask-proefversie staat op de branch `python-proefversie`.
