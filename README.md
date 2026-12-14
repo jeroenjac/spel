@@ -35,6 +35,16 @@ Klaar: open je domein en log in met het wachtwoord uit `config.php`.
 > Back-ups: Cloud86 maakt elke nacht een back-up van bestanden én database (7 dagen bewaard).
 > Een eigen kopie maken kan in phpMyAdmin via *Exporteren*.
 
+## Proberen zonder iets te installeren (GitHub Codespaces)
+
+1. Ga op GitHub naar deze repo → groene knop **Code** → tab **Codespaces** → **Create codespace on main**.
+2. Wacht een paar minuten. PHP en een demodatabase worden automatisch klaargezet en de app wordt gestart.
+3. De app opent in een nieuw tabblad. Gebeurt dat niet: onderaan tabblad **Ports** → bij poort 8000 op het 🌐-icoontje.
+
+Gratis tot ca. 60 uur per maand. Een Codespace stopt vanzelf na 30 minuten niets doen; weggooien kan via
+github.com/codespaces. Begin je opnieuw met lege voorbeelddata: verwijder `database/speelotheek.sqlite`
+en draai `php bin/init-db.php --demo` in de terminal.
+
 ## Lokaal draaien
 
 Nodig: PHP 8.1+ met de SQLite-extensie (macOS: `brew install php`). Geen MySQL nodig.

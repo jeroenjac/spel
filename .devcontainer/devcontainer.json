@@ -1,0 +1,12 @@
+{
+  // Instellingen voor GitHub Codespaces: PHP wordt automatisch klaargezet en de app gestart.
+  "name": "Speelotheek (PHP)",
+  "image": "mcr.microsoft.com/devcontainers/php:8.3",
+  "containerEnv": { "XDEBUG_MODE": "off" },
+  "postCreateCommand": "bash .devcontainer/setup.sh",
+  "postStartCommand": "nohup php -S 0.0.0.0:8000 -t public > /tmp/php-server.log 2>&1 &",
+  "forwardPorts": [8000],
+  "portsAttributes": {
+    "8000": { "label": "Speelotheek", "onAutoForward": "openBrowser" }
+  }
+}
