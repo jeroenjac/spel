@@ -22,6 +22,9 @@ klaar voor gebruik met echte ledengegevens.
   diverse andere plugins. Dat vraagt voortdurend updates en past niet goed bij een uitleenbibliotheek.
 - De uitleenadministratie zit in een Google Sheet. We willen naar een echte, eenvoudige webapplicatie
   met een database.
+- Het speelgoed staat nu op **twee plekken**: in de Google Sheet voor het uitlenen, en in WordPress
+  als assortiment op de website. Elke wijziging moet dus twee keer, en de lijsten lopen uit elkaar.
+  Omdat we het assortiment flink aan het vernieuwen zijn, weegt dat extra zwaar.
 - Het initiatief van SpeelotheekSoftware, waarvoor wij de pilot-speelotheek waren, is gestopt.
 
 ## 2. Uitgangspunten
@@ -44,7 +47,10 @@ klaar voor gebruik met echte ledengegevens.
 5. **Betrouwbaar.** Telefonische support is niet nodig.
 6. **Beheerbaar zonder ontwikkelaar of AI.** Na de bouwfase moet het onderhoud te doen zijn zonder
    grote aanpassingen, zonder vaste ontwikkelaar en zonder doorlopend abonnement op een AI-assistent.
-7. **Open, zonder geheimhouding als beveiliging.** De code is openbaar; de beveiliging hangt niet af
+7. **Eén bron voor het speelgoed.** Het assortiment staat in één database, die zowel het
+   uitlenen als het overzicht op de website bedient. Speelgoed toevoegen, wijzigen of afvoeren
+   gebeurt op één plek en is meteen overal zichtbaar.
+8. **Open, zonder geheimhouding als beveiliging.** De code is openbaar; de beveiliging hangt niet af
    van geheimhouding ervan. Geheimen (wachtwoorden, databasegegevens) staan alleen in de
    instellingen op de server, en echte ledengegevens komen nooit in GitHub.
 
@@ -185,25 +191,36 @@ Dit deel werken we uit op basis van onze huidige Google Sheet en werkwijze. Onde
 - **Beheerders en rechten:** wie mag wat?
 - **Website:** welke pagina's, en welke teksten moeten via het beheer te bewerken zijn?
 - **E-mail:** herinneringen bij te laat terugbrengen?
-- **Gegevens overzetten** uit de Google Sheet en de oude website.
+- **Gegevens overzetten** uit de Google Sheet en de oude website, en die samenvoegen tot één
+  assortiment. Daarbij moeten we bepalen welke bron leidend is bij verschillen, en hoe we stukken in
+  beide lijsten aan elkaar koppelen (bijvoorbeeld via de speelgoedcode).
 
 De tarieven en regels hierboven komen van de huidige website en moeten bevestigd worden.
 
-## 10. Planning
+## 10. Feature-backlog
+
+Lijst van gewenste functies en wensen. Nog niet geprioriteerd of uitgewerkt; het ontwerp houdt er
+wel alvast rekening mee, zodat ze later toe te voegen zijn zonder grote aanpassingen.
+
+| # | Functie / wens | Toelichting | Prioriteit | Status |
+|---|---|---|---|---|
+| B1 | Eén assortiment voor uitlenen en website | Zie §1 en uitgangspunt 7 | Hoog | In proefversie aanwezig |
+
+## 11. Planning
 
 | Fase | Inhoud | Status |
 |---|---|---|
 | 0. Proefversie | Laten zien wat kan; website en beheer in PHP | ✅ Klaar |
 | 1. Technisch ontwerp | Dit document, besluit over techniek en hosting | 🔄 Nu |
 | 2. Proefmaand hosting | Checklist §5 afwerken, hoster kiezen | ⏳ |
-| 3. Functioneel ontwerp | §9 uitwerken met Google Sheet en werkwijze | ⏳ |
+| 3. Functioneel ontwerp | §9 en §10 uitwerken met Google Sheet en werkwijze | ⏳ |
 | 4. IT-basis bouwen | Punten 1–7 uit §7, onderhoudshandleiding | ⏳ |
 | 5. Functies bouwen | Volgens het functioneel ontwerp, in kleine stappen | ⏳ |
 | 6. Overstap | Gegevens overzetten, domein verhuizen, beheerders instrueren | ⏳ |
 
 Bij elke fase geldt: eerst een plan afstemmen, dan pas bouwen.
 
-## 11. Besluiten voor het bestuur
+## 12. Besluiten voor het bestuur
 
 1. Akkoord met een eigen systeem in PHP + MySQL op gedeelde hosting (§3)?
 2. Akkoord met een proefmaand bij Cloud86 Start (§5)? Kosten: enkele euro's.
