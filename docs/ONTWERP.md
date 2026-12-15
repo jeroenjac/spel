@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Status** | Concept, ter bespreking in het bestuur |
-| **Versie** | 0.1, 14 december 2026 |
+| **Versie** | 0.2, 15 december 2026 |
 | **Opgesteld door** | Claude (AI-assistent), in opdracht van een bestuurslid |
 
 Dit document beschrijft de technische keuzes voor een nieuwe website met uitleensysteem: welke
@@ -128,6 +128,9 @@ alternatief.
 - [ ] Back-ups: wat wordt er bewaard, hoe lang, en hoe zet je iets terug?
 - [ ] HTTPS via Let's Encrypt werkt.
 - [ ] Verwerkersovereenkomst (AVG) is beschikbaar.
+- [ ] Geplande taken (cronjobs) zijn mogelijk (voor B4).
+- [ ] Mail versturen vanaf ons eigen domein werkt, met SPF/DKIM (voor B4).
+- [ ] Uploadlimiet en geheugenlimiet van PHP zijn voldoende voor foto's (voor B6).
 
 **Domeinnaam:** `speelotheekmm.com` staat nu bij WordPress.com en moet verhuisd worden.
 
@@ -199,12 +202,62 @@ De tarieven en regels hierboven komen van de huidige website en moeten bevestigd
 
 ## 10. Feature-backlog
 
-Lijst van gewenste functies en wensen. Nog niet geprioriteerd of uitgewerkt; het ontwerp houdt er
-wel alvast rekening mee, zodat ze later toe te voegen zijn zonder grote aanpassingen.
+Lijst van gewenste functies en wensen. De prioriteiten zijn een eerste voorstel. Het ontwerp houdt
+alvast rekening met alle items, zodat ze later toe te voegen zijn zonder grote aanpassingen.
 
-| # | Functie / wens | Toelichting | Prioriteit | Status |
+| # | Functie / wens | Soort | Prioriteit (voorstel) | Status |
 |---|---|---|---|---|
-| B1 | Eén assortiment voor uitlenen en website | Zie §1 en uitgangspunt 7 | Hoog | In proefversie aanwezig |
+| B1 | Eén assortiment voor uitlenen en website | Functioneel | Hoog | In proefversie aanwezig |
+| B2 | Echt veilig inloggen, eventueel via een bestaande inlogdienst | Technisch | Hoog, vóór livegang | Open, keuze nodig |
+| B3 | Statistieken: welk speelgoed wordt vaak en hoe lang uitgeleend | Functioneel | Laag, maar gegevens vanaf dag 1 bewaren | Open |
+| B4 | Automatische e-mailherinneringen als iemand speelgoed lang heeft | Functioneel | Midden | Open |
+| B5 | Nieuw speelgoed promoten op de website en via de maillijst (Laposta) en andere kanalen | Functioneel | Midden | Open |
+| B6 | Nieuw speelgoed eenvoudig toevoegen, met foto's, ook direct met de camera van een mobiel | Functioneel | Hoog, i.v.m. vernieuwing assortiment | Deels in proefversie |
+
+### Gevolgen voor het ontwerp
+
+**B2. Veilig inloggen** (hangt samen met IT-punt 2 in §7)
+
+| Optie | Voordelen | Nadelen |
+|---|---|---|
+| **Inloggen met Google** (OpenID Connect), alleen voor e-mailadressen die we in het beheer toelaten | Geen wachtwoorden bij ons opgeslagen; tweestapsverificatie, blokkades en "wachtwoord vergeten" regelt Google; beheerders kennen het | Elke beheerder heeft een Google-account nodig; afhankelijk van Google; iets meer code, die precies goed moet zijn |
+| **Eigen accounts met tweestapsverificatie** (wachtwoord + code uit een authenticator-app) | Geen externe partij nodig | Wij zijn verantwoordelijk voor wachtwoorden, blokkades en herstel bij een verloren telefoon |
+| **Inloglink per e-mail** (geen wachtwoord, een eenmalige link) | Eenvoudig voor gebruikers | Zo veilig als de mailbox van de beheerder; vereist betrouwbaar mail versturen (zie B4) |
+
+Advies: **inloggen met Google**, met de lijst van toegelaten beheerders in onze eigen database. Zo
+kunnen we later van inlogdienst wisselen zonder dat de rest verandert (geen lock-in). Onafhankelijk
+van de keuze: ook een extra afscherming van `/beheer/` via de hoster overwegen. Besluit nodig in §12.
+
+**B3. Statistieken**
+- Uitleningen worden nooit gewist maar bewaard als geschiedenis; daaruit volgen aantallen en
+  uitleenduur per stuk speelgoed, per categorie en per periode.
+- AVG: na een bewaartermijn (bijvoorbeeld 2 jaar) wordt de koppeling met het lid weggehaald. De
+  statistiek per speelgoed blijft, zonder te weten wie het leende.
+
+**B4. E-mailherinneringen**
+- Vereist een **geplande taak** (cronjob) bij de hoster die dagelijks controleert wat te laat is, en
+  **betrouwbaar mail versturen** vanaf ons eigen domein (SPF/DKIM ingesteld, anders belandt het in
+  de spam).
+- Leden hebben een e-mailadres nodig en moeten weten dat ze herinneringen krijgen.
+- Vastleggen welke herinnering wanneer is verstuurd, zodat niemand dubbele mails krijgt.
+
+**B5. Nieuw speelgoed promoten**
+- Elk stuk speelgoed krijgt een datum "toegevoegd op"; de website toont dan automatisch een blok
+  "Nieuw binnen".
+- Voor Laposta: eerst eenvoudig, met een knop die een kant-en-klaar blok met het nieuwe speelgoed
+  (titel, foto, link) maakt om in een Laposta-mailing te plakken. Laposta heeft ook een API; of
+  automatisch koppelen de moeite waard is, zoeken we later uit. Een koppeling met Laposta mag nooit
+  nodig zijn om de site te laten werken.
+- Elke speelgoedpagina krijgt een nette voorbeeldweergave (titel, foto) bij delen via WhatsApp of
+  Facebook.
+
+**B6. Nieuw speelgoed eenvoudig toevoegen**
+- Het beheer moet goed werken op een telefoon. Een foto-knop opent op een mobiel direct de camera.
+- Foto's van telefoons zijn groot (vaak 3–10 MB). Ze worden al in de browser verkleind vóór het
+  uploaden, zodat de uploadlimiet en het geheugen van goedkope hosting geen probleem zijn.
+- Meerdere foto's per stuk speelgoed (bijvoorbeeld het spel en de onderdelen); dat vraagt een
+  aparte fototabel in de database.
+- Automatisch voorstel voor de volgende vrije speelgoedcode per categorie.
 
 ## 11. Planning
 
@@ -228,6 +281,9 @@ Bij elke fase geldt: eerst een plan afstemmen, dan pas bouwen.
    een account van de vereniging, niet van één persoon.
 4. Wie (minimaal twee mensen) wordt technisch aanspreekpunt en leert het onderhoud?
 5. Lend Engine verder onderzoeken, of definitief laten vallen?
+6. Akkoord met inloggen via Google voor beheerders (§10, B2)? Hebben alle beheerders een
+   Google-account, of willen we dat juist niet?
+7. Akkoord met de voorgestelde prioriteiten in de backlog (§10)?
 
 ## Bijlage: begrippen
 
@@ -243,3 +299,7 @@ Bij elke fase geldt: eerst een plan afstemmen, dan pas bouwen.
 | **Document root / webmap** | De map op de server die vanaf internet bereikbaar is |
 | **CSRF, XSS** | Bekende aanvallen op websites waartegen de app beschermd is |
 | **AVG** | Algemene verordening gegevensbescherming (privacywet) |
+| **OpenID Connect** | Standaard waarmee je inlogt via een bestaand account, zoals "Inloggen met Google" |
+| **Cronjob / geplande taak** | Een taak die de server automatisch op vaste tijden uitvoert |
+| **SPF / DKIM** | Instellingen bij het domein die laten zien dat mail echt van ons komt, zodat die niet in de spam belandt |
+| **API** | Een koppeling waarmee twee systemen automatisch gegevens uitwisselen |
