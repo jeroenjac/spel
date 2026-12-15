@@ -4,7 +4,7 @@
 |---|---|
 | **Status** | Concept, ter bespreking in het bestuur |
 | **Versie** | 0.1, 14 december 2026 |
-| **Opgesteld door** | Claude (AI-assistent), in opdracht van het bestuur |
+| **Opgesteld door** | Claude (AI-assistent), in opdracht van een bestuurslid |
 
 Dit document beschrijft de technische keuzes voor een nieuwe website met uitleensysteem: welke
 techniek, welke hosting, en wat er nog geregeld moet worden voordat het live kan. Het functionele
@@ -44,6 +44,9 @@ klaar voor gebruik met echte ledengegevens.
 5. **Betrouwbaar.** Telefonische support is niet nodig.
 6. **Beheerbaar zonder ontwikkelaar of AI.** Na de bouwfase moet het onderhoud te doen zijn zonder
    grote aanpassingen, zonder vaste ontwikkelaar en zonder doorlopend abonnement op een AI-assistent.
+7. **Open, zonder geheimhouding als beveiliging.** De code is openbaar; de beveiliging hangt niet af
+   van geheimhouding ervan. Geheimen (wachtwoorden, databasegegevens) staan alleen in de
+   instellingen op de server, en echte ledengegevens komen nooit in GitHub.
 
 ## 3. Overwogen oplossingen
 
@@ -127,6 +130,7 @@ alternatief.
 | Onderwerp | Eis |
 |---|---|
 | **Beveiliging** | Persoonlijke accounts per beheerder, wachtwoorden versleuteld opgeslagen, blokkade na herhaald mislukte inlogpogingen, sessie verloopt na inactiviteit. Alleen HTTPS. Beveiligingsheaders. Bescherming tegen de bekende webaanvallen (CSRF, XSS, SQL-injectie). In de uploadmap kan geen code worden uitgevoerd. |
+| **Openheid** | De code staat openbaar op GitHub. Wachtwoorden en databasegegevens staan alleen in de instellingen op de server, nooit in GitHub. Echte ledengegevens komen nooit in GitHub, tests of voorbeelddata. GitHub controleert de repository automatisch op per ongeluk meegestuurde wachtwoorden en sleutels. |
 | **Privacy (AVG)** | Ledengegevens alleen zichtbaar in het beheer, nooit op de website. Data in de EU. Verwerkersovereenkomst met de hoster. Vastleggen wie wat wijzigt. Leden kunnen verwijderd worden. Geen echte ledengegevens in GitHub, tests of testomgevingen. |
 | **Beschikbaarheid** | Geen harde eis: als de site een uur plat ligt, is dat vervelend maar niet ernstig. Wel binnen een dag merken én oplossen. |
 | **Back-up en herstel** | Dagelijks bij de hoster, plus wekelijks een eigen kopie (database + foto's) op een tweede plek. Maximaal een week gegevens kwijt. Herstelprocedure beschreven en minstens één keer geoefend. |
