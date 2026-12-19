@@ -10,7 +10,7 @@ Website én beheersysteem voor de Speel-o-theek Maarn-Maarsbergen, in één gehe
 - **De website** (voor iedereen): welkom, agenda, hoe het werkt, het complete speelgoedoverzicht
   (met zoeken, categorieën en of iets nu beschikbaar is), nieuws, vrijwilligers en contact.
 - **Het beheer** (`/beheer/`, met wachtwoord): speelgoed met foto's, leden, uitlenen/terugbrengen/verlengen,
-  nieuwsberichten en de agenda (sluitingen en activiteiten).
+  nieuwsberichten, de agenda (sluitingen en activiteiten) en statistieken over het uitlenen.
 
 Wat je in het beheer aanpast, staat meteen op de website. Gebouwd met **PHP 8 + MySQL/MariaDB**, zonder
 frameworks, zodat alles samen past in het kleinste webhostingpakket (zoals Cloud86 Start: 5 GB, PHP + database).
@@ -67,6 +67,10 @@ Klaar: de website staat op je domein, het beheer op `/beheer/`.
 
 Gratis tot ca. 60 uur per maand. Een Codespace stopt vanzelf na 30 minuten niets doen; weggooien kan via
 github.com/codespaces. Opnieuw beginnen met verse gegevens: `rm database/speelotheek.sqlite && bash .devcontainer/setup.sh`.
+
+De Codespace vult de database met een jaar aan **verzonnen** uitleningen en gezinnen ("Familie … (demo)"),
+zodat de statistieken iets laten zien. Opnieuw verzinnen: `php bin/demo-uitleningen.php --opnieuw`.
+Gebruik dit script nooit op de echte site: het wist alle uitleningen.
 
 ## Lokaal draaien
 

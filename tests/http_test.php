@@ -113,6 +113,7 @@ check(str_contains(post_form('/beheer/index.php?p=loan_create', ['toy_id' => 1, 
 $before = open_loan(4)['due_on'];
 post_form('/beheer/index.php?p=loan_extend&id=' . open_loan(4)['id'], []);
 check(open_loan(4)['due_on'] === add_days(max($before, today()), 21), 'verlengen');
+check((int)open_loan(4)['extensions'] === 1, 'verlengen telt het aantal verlengingen');
 
 // Leden
 check(str_contains(post_form('/beheer/index.php?p=member_new', ['name' => 'Familie Test', 'phone' => '06-1']), 'Familie Test toegevoegd'), 'lid toevoegen');
@@ -162,6 +163,14 @@ check(str_contains(get('/index.php?p=nieuws&id=1'), '<a href="https://example.or
 $html = get('/index.php?p=agenda');
 check(substr_count($html, 'Gesloten: Kerstvakantie') === 2 && str_contains($html, 'Voorlezen'), 'website: agenda met sluitingen en activiteit');
 check(str_contains(get('/index.php'), 'Eerstvolgende keer open'), 'website: voorpagina toont volgende opening');
+
+// Statistieken
+foreach (['', '&periode=3', '&periode=alles&sort=bezetting&toon=alles', '&categorie=Puzzels&sort=naam', '&periode=onzin&sort=onzin'] as $q) {
+    [$status, $body] = request('GET', "/beheer/index.php?p=stats$q");
+    check($status === 200 && str_contains($body, 'Statistieken') && !str_contains($body, 'Warning') && !str_contains($body, 'Fatal error'), "statistieken $q laadt");
+}
+$html = get('/beheer/index.php?p=stats&periode=alles');
+check(str_contains($html, 'Ganzenbord') && str_contains($html, 'Niet uitgeleend in deze periode'), 'statistieken tonen uitgeleend en niet-uitgeleend speelgoed');
 
 echo $failures ? "\n$failures test(s) mislukt\n" : "\nAlle tests geslaagd\n";
 exit($failures ? 1 : 0);

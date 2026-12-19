@@ -13,8 +13,8 @@
     <a class="brand" href="<?= e(url('dashboard')) ?>">🧸 Speelotheek <small>beheer</small></a>
     <?php if ($loggedIn): ?>
     <nav>
-      <?php foreach (['dashboard' => 'Overzicht', 'toy' => 'Speelgoed', 'member' => 'Leden', 'loan' => 'Uitgeleend', 'news' => 'Nieuws', 'event' => 'Agenda'] as $section => $label):
-        $target = ['dashboard' => 'dashboard', 'toy' => 'toys', 'member' => 'members', 'loan' => 'loans', 'news' => 'news', 'event' => 'events'][$section]; ?>
+      <?php foreach (['dashboard' => 'Overzicht', 'toy' => 'Speelgoed', 'member' => 'Leden', 'loan' => 'Uitgeleend', 'news' => 'Nieuws', 'event' => 'Agenda', 'stat' => 'Statistieken'] as $section => $label):
+        $target = ['dashboard' => 'dashboard', 'toy' => 'toys', 'member' => 'members', 'loan' => 'loans', 'news' => 'news', 'event' => 'events', 'stat' => 'stats'][$section]; ?>
         <a href="<?= e(url($target)) ?>" <?= str_starts_with($p, $section) ? 'class="active"' : '' ?>><?= $label ?></a>
       <?php endforeach ?>
       <a href="<?= e(asset('')) ?: './' ?>" target="_blank">Website ↗</a>

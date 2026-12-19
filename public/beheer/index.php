@@ -22,6 +22,7 @@ foreach ([
     'loans', 'loan_create', 'loan_return', 'loan_extend',
     'news', 'news_new', 'news_edit', 'news_delete',
     'events', 'event_create', 'event_delete',
+    'stats',
 ] as $name) {
     $routes[$name] = 'page_' . $name;
 }

@@ -41,6 +41,7 @@ CREATE TABLE loans (
     returned_on  DATE NULL,
     complete     TINYINT NULL,                     -- 1 = compleet terug, 0 = er mist iets
     return_notes TEXT NULL,
+    extensions   INT  NOT NULL DEFAULT 0,          -- aantal keer verlengd
     open_toy_id  INT  NULL UNIQUE,                 -- = toy_id zolang uitgeleend: voorkomt dubbel uitlenen
     FOREIGN KEY (toy_id) REFERENCES toys(id),
     FOREIGN KEY (member_id) REFERENCES members(id)

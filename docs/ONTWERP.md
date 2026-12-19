@@ -209,7 +209,7 @@ alvast rekening met alle items, zodat ze later toe te voegen zijn zonder grote a
 |---|---|---|---|---|
 | B1 | Eén assortiment voor uitlenen en website | Functioneel | Hoog | In proefversie aanwezig |
 | B2 | Echt veilig inloggen, eventueel via een bestaande inlogdienst | Technisch | Hoog, vóór livegang | Open, keuze nodig |
-| B3 | Statistieken: welk speelgoed wordt vaak en hoe lang uitgeleend | Functioneel | Laag, maar gegevens vanaf dag 1 bewaren | Open |
+| B3 | Statistieken: welk speelgoed wordt vaak en hoe lang uitgeleend | Functioneel | Laag, maar gegevens vanaf dag 1 bewaren | Concept in proefversie (met verzonnen gegevens) |
 | B4 | Automatische e-mailherinneringen als iemand speelgoed lang heeft | Functioneel | Midden | Open |
 | B5 | Nieuw speelgoed promoten op de website en via de maillijst (Laposta) en andere kanalen | Functioneel | Midden | Open |
 | B6 | Nieuw speelgoed eenvoudig toevoegen, met foto's, ook direct met de camera van een mobiel | Functioneel | Hoog, i.v.m. vernieuwing assortiment | Deels in proefversie |

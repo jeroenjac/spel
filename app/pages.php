@@ -352,7 +352,7 @@ function page_loan_extend(): void
     check_csrf();
     $loan = find_open_loan();
     $due = add_days(max($loan['due_on'], today()), (int)config()['loan_days']);
-    q('UPDATE loans SET due_on = ? WHERE id = ?', [$due, $loan['id']]);
+    q('UPDATE loans SET due_on = ?, extensions = extensions + 1 WHERE id = ?', [$due, $loan['id']]);
     flash("{$loan['toy_name']} verlengd tot " . datum($due) . '.');
     redirect_back(url('loans'));
 }
@@ -493,4 +493,107 @@ function opening_days_between(string $from, string $until): array
         $d = $d->modify('+1 day');
     }
     return $days;
+}
+
+// ---------------------------------------------------------------- statistieken
+
+const STAT_PERIODS = ['3' => '3 maanden', '6' => '6 maanden', '12' => '12 maanden', 'alles' => 'Alles'];
+const STAT_SORTS = [
+    'aantal' => 'count', 'dagen' => 'days', 'gemiddeld' => 'avg', 'bezetting' => 'occupancy',
+    'verlengd' => 'extensions', 'te_laat' => 'late', 'laatst' => 'last', 'naam' => 'name', 'code' => 'code',
+];
+
+function days_between(string $from, string $to): int
+{
+    return (int)(new DateTimeImmutable($from))->diff(new DateTimeImmutable($to))->days;
+}
+
+// Uitleenstatistieken. Duren worden in PHP berekend, zodat het op MySQL én SQLite hetzelfde werkt.
+function page_stats(): void
+{
+    $today = today();
+    $period = (string)($_GET['periode'] ?? '12');
+    if (!isset(STAT_PERIODS[$period])) $period = '12';
+    $from = $period === 'alles' ? null : (new DateTimeImmutable($today))->modify("-$period months")->format('Y-m-d');
+    $category = (string)($_GET['categorie'] ?? '');
+    $sort = (string)($_GET['sort'] ?? 'aantal');
+    if (!isset(STAT_SORTS[$sort])) $sort = 'aantal';
+    $showAll = ($_GET['toon'] ?? '') === 'alles';
+
+    $loans = q_all('SELECT toy_id, loaned_on, due_on, returned_on, extensions FROM loans'
+        . ($from ? ' WHERE loaned_on >= ?' : '') . ' ORDER BY loaned_on', $from ? [$from] : []);
+    $from ??= $loans[0]['loaned_on'] ?? $today;
+    $periodDays = max(1, days_between($from, $today));
+
+    $toys = [];
+    foreach (q_all('SELECT id, code, name, category, status FROM toys ORDER BY code') as $t) {
+        $toys[$t['id']] = $t + ['count' => 0, 'days' => 0, 'extensions' => 0, 'late' => 0, 'returned' => 0,
+                                'returned_days' => 0, 'last' => null, 'out' => false];
+    }
+    $totals = ['loans' => 0, 'returned' => 0, 'returned_days' => 0, 'extended' => 0, 'late' => 0];
+    $months = [];
+    for ($m = new DateTimeImmutable(substr($from, 0, 7) . '-01'); $m->format('Y-m') <= substr($today, 0, 7); $m = $m->modify('+1 month')) {
+        $months[$m->format('Y-m')] = 0;
+    }
+    foreach ($loans as $l) {
+        if (!isset($toys[$l['toy_id']])) continue;
+        $t = &$toys[$l['toy_id']];
+        $end = $l['returned_on'] ?? $today;
+        $days = days_between($l['loaned_on'], $end);
+        $late = $end > $l['due_on'];
+        $t['count']++;
+        $t['days'] += $days;
+        $t['extensions'] += (int)$l['extensions'];
+        $t['late'] += $late ? 1 : 0;
+        $t['last'] = max($t['last'] ?? '', $l['loaned_on']);
+        if ($l['returned_on'] === null) {
+            $t['out'] = true;
+        } else {
+            $t['returned']++;
+            $t['returned_days'] += $days;
+            $totals['returned']++;
+            $totals['returned_days'] += $days;
+            $totals['late'] += $late ? 1 : 0;
+        }
+        $totals['loans']++;
+        $totals['extended'] += $l['extensions'] > 0 ? 1 : 0;
+        $months[substr($l['loaned_on'], 0, 7)] = ($months[substr($l['loaned_on'], 0, 7)] ?? 0) + 1;
+        unset($t);
+    }
+    foreach ($toys as &$t) {
+        $t['avg'] = $t['returned'] ? $t['returned_days'] / $t['returned'] : null;
+        $t['occupancy'] = min(1, $t['days'] / $periodDays);
+    }
+    unset($t);
+
+    // Per categorie (over alle categorieën, los van het filter).
+    $categories = [];
+    foreach ($toys as $t) {
+        if ($t['status'] === 'afgevoerd' && !$t['count']) continue;
+        $c = $t['category'] ?: 'Zonder categorie';
+        $categories[$c] ??= ['toys' => 0, 'count' => 0, 'days' => 0, 'loaned' => 0];
+        $categories[$c]['toys']++;
+        $categories[$c]['count'] += $t['count'];
+        $categories[$c]['days'] += $t['days'];
+        $categories[$c]['loaned'] += $t['count'] ? 1 : 0;
+    }
+    uasort($categories, fn($a, $b) => $b['count'] <=> $a['count']);
+
+    $list = array_filter($toys, fn($t) => ($category === '' || ($t['category'] ?: 'Zonder categorie') === $category)
+        && !($t['status'] === 'afgevoerd' && !$t['count']));
+    $never = array_filter($list, fn($t) => $t['count'] === 0);
+    $key = STAT_SORTS[$sort];
+    uasort($list, fn($a, $b) => in_array($key, ['name', 'code'], true)
+        ? strnatcasecmp($a[$key], $b[$key])
+        : [$b[$key] ?? -1, $b['count'], $a['name']] <=> [$a[$key] ?? -1, $a['count'], $b['name']]);
+    $listed = array_filter($list, fn($t) => $t['count'] > 0);
+
+    render('stats/index', [
+        'period' => $period, 'from' => $from, 'periodDays' => $periodDays, 'category' => $category,
+        'sort' => $sort, 'showAll' => $showAll, 'totals' => $totals, 'months' => $months,
+        'categories' => $categories, 'listed' => $listed, 'never' => $never,
+        'activeToys' => count(array_filter($toys, fn($t) => $t['status'] !== 'afgevoerd')),
+        'loanedToys' => count(array_filter($toys, fn($t) => $t['count'] > 0)),
+        'maxCount' => max([1, ...array_column($toys, 'count')]),
+    ], 'Statistieken');
 }
