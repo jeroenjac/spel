@@ -273,6 +273,9 @@ van de keuze: ook een extra afscherming van `/beheer/` via de hoster overwegen. 
 
 Bij elke fase geldt: eerst een plan afstemmen, dan pas bouwen.
 
+Een uitgewerkt stappenplan voor de overstap, en de keuze welke persoonsgegevens in het systeem
+komen, staan in [Werkwijze, persoonsgegevens en stappenplan](WERKWIJZE-EN-STAPPENPLAN.md).
+
 ## 12. Besluiten voor het bestuur
 
 1. Akkoord met een eigen systeem in PHP + MySQL op gedeelde hosting (§3)?

@@ -2,7 +2,8 @@
 
 _Experiment Claude Coding om een speelotheek beheer systeem te maken._
 
-Zie het [ontwerpdocument](docs/ONTWERP.md) (concept) voor de technische keuzes, hosting en planning.
+Zie het [ontwerpdocument](docs/ONTWERP.md) (concept) voor de technische keuzes, hosting en planning, en
+[werkwijze, persoonsgegevens en stappenplan](docs/WERKWIJZE-EN-STAPPENPLAN.md) (concept) voor de overstap.
 Wat hier staat is een proefversie, nog niet klaar voor echte ledengegevens.
 
 Website én beheersysteem voor de Speel-o-theek Maarn-Maarsbergen, in één geheel:
