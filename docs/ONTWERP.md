@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Status** | Concept, ter bespreking in het bestuur |
-| **Versie** | 0.2, 15 december 2026 |
+| **Versie** | 0.3, 21 december 2026 |
 | **Opgesteld door** | Claude (AI-assistent), in opdracht van een bestuurslid |
 
 Dit document beschrijft de technische keuzes voor een nieuwe website met uitleensysteem: welke
@@ -213,6 +213,7 @@ alvast rekening met alle items, zodat ze later toe te voegen zijn zonder grote a
 | B4 | Automatische e-mailherinneringen als iemand speelgoed lang heeft | Functioneel | Midden | Open |
 | B5 | Nieuw speelgoed promoten op de website en via de maillijst (Laposta) en andere kanalen | Functioneel | Midden | Open |
 | B6 | Nieuw speelgoed eenvoudig toevoegen, met foto's, ook direct met de camera van een mobiel | Functioneel | Hoog, i.v.m. vernieuwing assortiment | Deels in proefversie |
+| B7 | Korte feedback van het lid bij het inleveren, zichtbaar in de statistieken | Functioneel | Midden; vroeg beginnen, want het wordt pas waardevol als er veel is verzameld | Open |
 
 ### Gevolgen voor het ontwerp
 
@@ -258,6 +259,33 @@ van de keuze: ook een extra afscherming van `/beheer/` via de hoster overwegen. 
 - Meerdere foto's per stuk speelgoed (bijvoorbeeld het spel en de onderdelen); dat vraagt een
   aparte fototabel in de database.
 - Automatisch voorstel voor de volgende vrije speelgoedcode per categorie.
+
+**B7. Feedback bij het inleveren**
+
+Doel: naast *hoe vaak* en *hoe lang* ook weten *hoe het bevalt*, als hulp bij aanschaffen,
+afvoeren en het juist indelen van speelgoed.
+
+- **Aan de balie, in één tik.** Bij het terugbrengen vraagt de baliemedewerker "Hoe vond je het?"
+  en kiest een van drie smileys: 😀 leuk, 😐 gaat wel, 😞 viel tegen. Altijd over te slaan, zodat
+  het de balie niet ophoudt.
+- **Optioneel een paar vaste kenmerken** om aan te vinken, bijvoorbeeld: *veel mee gespeeld*,
+  *te moeilijk*, *te makkelijk*, *leeftijd klopt niet*, *lastig compleet te houden*. Vaste keuzes
+  zijn sneller dan typen en goed te tellen.
+- **Optioneel een korte opmerking** (max. ca. 200 tekens). Instructie aan de balie: geen namen
+  of andere persoonsgegevens noteren.
+- **In de statistieken** per stuk speelgoed: aantal reacties, verdeling van de smileys, de meest
+  gekozen kenmerken en de laatste opmerkingen. Plus een lijst "valt vaak tegen" als signaal voor
+  de collectiebeheerder.
+- **Bijvangst:** "leeftijd klopt niet" en "te moeilijk/makkelijk" helpen de ontbrekende
+  leeftijdsindicaties in de catalogus in te vullen.
+- **Privacy:** de feedback hoort bij het speelgoed, niet bij het lid. Bij het loskoppelen van de
+  uitleengeschiedenis (B3) blijft de feedback anoniem bewaard.
+- **In de database:** een aparte tabel met per teruggebrachte uitlening de smiley, de kenmerken
+  en de opmerking. De lijst met kenmerken is in het beheer aan te passen.
+- **Later mogelijk:** leden geven zelf feedback via een link in een bedankmail (vraagt B4), of
+  een badge "favoriet" op de website, alleen op basis van de totalen.
+- **Past in stap 3** van het stappenplan (uitleensysteem vervangen), omdat het onderdeel is van
+  het terugbrengen.
 
 ## 11. Planning
 
