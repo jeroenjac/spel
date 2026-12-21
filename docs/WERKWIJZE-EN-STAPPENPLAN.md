@@ -13,6 +13,10 @@
 
 ## A. Wie doet wat, en waar staan welke gegevens?
 
+Zo werkt het uitlenen: leden pakken zelf speelgoed en komen langs bij de **uitleenvrijwilliger**,
+die de uitlening op de laptop invoert. Uitleenvrijwilligers kunnen zelf ook lid zijn, maar dat zijn
+twee aparte rollen.
+
 ```mermaid
 flowchart LR
     classDef open fill:#e3f4ea,stroke:#1e6b3c,color:#1e3d2a
@@ -22,20 +26,20 @@ flowchart LR
 
     Bezoeker([👀 Bezoeker]):::rol
     Lid([👨‍👩‍👧 Lid]):::rol
-    Balie([🧑‍🔧 Baliemedewerker]):::rol
+    Vrijw([🙋 Uitleenvrijwilliger]):::rol
     Admin([📒 Secretaris /<br>penningmeester]):::rol
     Comm([📣 Communicatie]):::rol
 
     subgraph SYS[Nieuw systeem]
       W["🌐 Website — openbaar<br>catalogus · agenda · nieuws<br>beschikbaar ja/nee"]:::open
-      B["🔐 Beheer — 8 beheerders<br>speelgoed · uitleningen<br>lidnummer · gezinsnaam · e-mail"]:::intern
+      B["🔐 Beheer — uitleenvrijwilligers<br>speelgoed · uitleningen<br>lidnummer · gezinsnaam · e-mail"]:::intern
     end
     L["🗂️ Ledenadministratie<br>adres · telefoon<br>abonnement · betalingen"]:::prive
     N["✉️ Laposta<br>e-mail nieuwsbrief"]:::intern
 
     Bezoeker --> W
     Lid --> W
-    Lid -- lidnummer --> Balie --> B
+    Lid -- "komt langs met speelgoed,<br>noemt lidnummer" --> Vrijw -- "voert in<br>op laptop" --> B
     B --> W
     Admin --> L
     L -. alleen lidnummer .- B
@@ -52,7 +56,7 @@ Voor uitlenen hoef je alleen te weten **wie** iets heeft. Daarvoor is een lidnum
 |---|:---:|:---:|:---:|
 | In het systeem | naam, adres, e-mail, telefoon, betalingen | lidnummer | lidnummer, gezinsnaam, e-mail* |
 | In de ledenadministratie | — | al het andere | adres, telefoon, betalingen |
-| Naam zien aan de balie | ✅ | ❌ | ✅ |
+| Naam zien bij het invoeren | ✅ | ❌ | ✅ |
 | Automatische herinneringen | ✅ | ❌ | ✅ |
 | Gevolgen van een datalek | 🔴 groot | 🟢 zeer klein | 🟠 beperkt |
 | Twee lijsten bijhouden | 🟢 nee | 🔴 ja | 🟠 deels |
@@ -93,7 +97,7 @@ flowchart LR
 |---|---|---|
 | **1** Demo | Uitwerken, laten zien, feedback ophalen | Bestuur akkoord met richting en besluiten |
 | **2** Hosten | Hoster kiezen, IT-basis bouwen, onderhoudshandleiding | Testversie altijd bereikbaar, terugzetten geoefend |
-| **3** Uitleen | Gegevens uit de Sheet overzetten, beheerders inwerken, paar weken parallel | Een maand alleen via het systeem; Sheet gearchiveerd |
+| **3** Uitleen | Gegevens uit de Sheet overzetten, uitleenvrijwilligers inwerken, paar weken parallel | Een maand alleen via het systeem; Sheet gearchiveerd |
 | **4** Catalogus | Nieuwe catalogus online; WordPress-menu "Speelgoed" verwijst ernaar | Speelgoed op één plek bijgehouden |
 | **5** Website | Pagina's over, oude links doorsturen, domein verhuizen | WordPress opgezegd |
 
@@ -109,4 +113,4 @@ flowchart LR
 3. Krijgen leden een **lidnummer of pasje**?
 4. Akkoord met **2 jaar** bewaartermijn voor de uitleengeschiedenis?
 5. Akkoord met de **volgorde** van het stappenplan, met de catalogus vóór de hele website?
-6. Wie is per stap **aanspreekpunt**, en welke baliemedewerkers testen mee?
+6. Wie is per stap **aanspreekpunt**, en welke uitleenvrijwilligers testen mee?

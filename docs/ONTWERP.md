@@ -35,7 +35,7 @@ klaar voor gebruik met echte ledengegevens.
 |---|---|
 | Speelgoed | ca. 100–250 stuks |
 | Leden (gezinnen) | ca. 30 |
-| Beheerders | 8, meestal vanaf één pc bij de uitleen |
+| Uitleenvrijwilligers | 8; leden pakken zelf speelgoed en komen langs bij de vrijwilliger, die de uitlening op een laptop invoert |
 | Openingen | wekelijks, zaterdagochtend |
 
 **Eisen**
@@ -81,7 +81,7 @@ op met eenvoud, automatische tests en een onderhoudshandleiding (zie §8).
 ```mermaid
 flowchart LR
     B[Bezoekers] -->|website| S
-    V[8 beheerders] -->|/beheer/, met inlog| S
+    V[8 uitleenvrijwilligers] -->|/beheer/, met inlog| S
     subgraph H[Webhosting in de EU]
       S[PHP-applicatie] --> D[(MySQL-database)]
       S --> F[Foto's]
@@ -265,13 +265,13 @@ van de keuze: ook een extra afscherming van `/beheer/` via de hoster overwegen. 
 Doel: naast *hoe vaak* en *hoe lang* ook weten *hoe het bevalt*, als hulp bij aanschaffen,
 afvoeren en het juist indelen van speelgoed.
 
-- **Aan de balie, in één tik.** Bij het terugbrengen vraagt de baliemedewerker "Hoe vond je het?"
-  en kiest een van drie smileys: 😀 leuk, 😐 gaat wel, 😞 viel tegen. Altijd over te slaan, zodat
-  het de balie niet ophoudt.
+- **Bij het invoeren, in één tik.** Bij het terugbrengen vraagt de uitleenvrijwilliger "Hoe vond je
+  het?" en kiest een van drie smileys: 😀 leuk, 😐 gaat wel, 😞 viel tegen. Altijd over te slaan,
+  zodat het niemand ophoudt.
 - **Optioneel een paar vaste kenmerken** om aan te vinken, bijvoorbeeld: *veel mee gespeeld*,
   *te moeilijk*, *te makkelijk*, *leeftijd klopt niet*, *lastig compleet te houden*. Vaste keuzes
   zijn sneller dan typen en goed te tellen.
-- **Optioneel een korte opmerking** (max. ca. 200 tekens). Instructie aan de balie: geen namen
+- **Optioneel een korte opmerking** (max. ca. 200 tekens). Afspraak voor de uitleenvrijwilligers: geen namen
   of andere persoonsgegevens noteren.
 - **In de statistieken** per stuk speelgoed: aantal reacties, verdeling van de smileys, de meest
   gekozen kenmerken en de laatste opmerkingen. Plus een lijst "valt vaak tegen" als signaal voor
@@ -297,7 +297,7 @@ afvoeren en het juist indelen van speelgoed.
 | 3. Functioneel ontwerp | §9 en §10 uitwerken met Google Sheet en werkwijze | ⏳ |
 | 4. IT-basis bouwen | Punten 1–7 uit §7, onderhoudshandleiding | ⏳ |
 | 5. Functies bouwen | Volgens het functioneel ontwerp, in kleine stappen | ⏳ |
-| 6. Overstap | Gegevens overzetten, domein verhuizen, beheerders instrueren | ⏳ |
+| 6. Overstap | Gegevens overzetten, domein verhuizen, uitleenvrijwilligers instrueren | ⏳ |
 
 Bij elke fase geldt: eerst een plan afstemmen, dan pas bouwen.
 
@@ -323,6 +323,7 @@ komen, staan in [Werkwijze, persoonsgegevens en stappenplan](WERKWIJZE-EN-STAPPE
 | **PHP** | Programmeertaal voor websites; ook WordPress is erin geschreven |
 | **MySQL / MariaDB** | Database waarin de gegevens staan |
 | **Gedeelde webhosting** | Een plek op een server van een hoster, die het onderhoud van de server doet |
+| **Uitleenvrijwilliger** | Vrijwilliger die uitleningen op de laptop invoert; heeft daarvoor een account voor het beheer (in dit document ook "beheerder") |
 | **VPS** | Een eigen virtuele server, die je zelf moet bijhouden; voor ons niet nodig |
 | **GitHub** | Website waar de code en de documentatie bewaard worden, met alle wijzigingen |
 | **Codespaces** | Een testcomputer in de browser, via GitHub |
