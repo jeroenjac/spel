@@ -1,236 +1,112 @@
 # Werkwijze, persoonsgegevens en stappenplan
 
-| | |
-|---|---|
-| **Status** | Concept, ter bespreking in het bestuur |
-| **Versie** | 0.1, 19 december 2026 |
-| **Opgesteld door** | Claude (AI-assistent), in opdracht van een bestuurslid |
-| **Hoort bij** | [Ontwerpdocument](ONTWERP.md) |
+> **Concept** · versie 0.2, 21 december 2026 · opgesteld door Claude (AI-assistent) in opdracht van een
+> bestuurslid · hoort bij het [ontwerpdocument](ONTWERP.md)
 
-Dit document heeft twee delen:
+**In het kort**
 
-- **Deel A: hoe werkt een speelotheek?** Wie doet wat, welke gegevens zijn daarvoor nodig, en
-  welke persoonsgegevens zetten we wel of niet in het nieuwe systeem.
-- **Deel B: stappenplan.** In welke volgorde gaan we van de huidige situatie (WordPress + Google Sheet)
-  naar het nieuwe systeem.
+- 🔒 Het systeem bewaart **zo min mogelijk persoonsgegevens**: alleen wat nodig is om uit te lenen.
+- 🌐 Op de **website staan nooit persoonsgegevens**.
+- 🪜 We stappen over in **5 stappen**. Echte ledengegevens komen er pas in bij stap 3, als de beveiliging op orde is.
 
 ---
 
-# Deel A: functionele architectuur
-
-## A1. Wie is betrokken?
-
-| Rol | Wie | Wat doen ze |
-|---|---|---|
-| **Lid** | Ca. 30 gezinnen, plus scholen, instellingen en gastouders | Lenen speelgoed, betalen een jaarabonnement |
-| **Bezoeker van de website** | Iedereen | Bekijkt speelgoed, openingstijden en nieuws; wordt misschien lid |
-| **Baliemedewerker** | Ca. 8 vrijwilligers | Lenen uit, nemen terug, controleren onderdelen, verlengen |
-| **Collectiebeheerder** | Vrijwilliger(s) | Kopen speelgoed in, registreren, repareren, voeren af |
-| **Ledenadministratie** | Secretaris / penningmeester | Schrijft leden in en uit, int contributie, boetes en schade |
-| **Communicatie** | Vrijwilliger / bestuur | Website, nieuwsbrief (Laposta), social media |
-| **Bestuur** | Bestuursleden | Beleid, financiën, statistieken, privacy |
-
-## A2. Wat gebeurt er? De processen
+## A. Wie doet wat, en waar staan welke gegevens?
 
 ```mermaid
 flowchart LR
-    subgraph Collectie
-      C1[Aanschaffen] --> C2[Registreren<br>code, foto, onderdelen] --> C3[Onderhoud /<br>reparatie] --> C4[Afvoeren]
+    classDef open fill:#e3f4ea,stroke:#1e6b3c,color:#1e3d2a
+    classDef intern fill:#fdecd8,stroke:#9a4a00,color:#5a2c00
+    classDef prive fill:#fbe3e3,stroke:#9b1c1c,color:#5c1010
+    classDef rol fill:#fff,stroke:#999,color:#333
+
+    Bezoeker([👀 Bezoeker]):::rol
+    Lid([👨‍👩‍👧 Lid]):::rol
+    Balie([🧑‍🔧 Baliemedewerker]):::rol
+    Admin([📒 Secretaris /<br>penningmeester]):::rol
+    Comm([📣 Communicatie]):::rol
+
+    subgraph SYS[Nieuw systeem]
+      W["🌐 Website — openbaar<br>catalogus · agenda · nieuws<br>beschikbaar ja/nee"]:::open
+      B["🔐 Beheer — 8 beheerders<br>speelgoed · uitleningen<br>lidnummer · gezinsnaam · e-mail"]:::intern
     end
-    subgraph Leden
-      L1[Inschrijven] --> L2[Abonnement<br>betalen / verlengen] --> L3[Uitschrijven]
-    end
-    subgraph Uitleen
-      U1[Uitlenen] --> U2[Verlengen] --> U3[Terugbrengen<br>+ controle] --> U4[Te laat /<br>schade / boete]
-    end
-    subgraph Communicatie
-      K1[Website:<br>catalogus, agenda, nieuws]
-      K2[Nieuwsbrief<br>Laposta]
-    end
-    C2 --> K1
-    C2 --> U1
-    L1 --> U1
-    U3 --> C3
+    L["🗂️ Ledenadministratie<br>adres · telefoon<br>abonnement · betalingen"]:::prive
+    N["✉️ Laposta<br>e-mail nieuwsbrief"]:::intern
+
+    Bezoeker --> W
+    Lid --> W
+    Lid -- lidnummer --> Balie --> B
+    B --> W
+    Admin --> L
+    L -. alleen lidnummer .- B
+    Comm --> N
 ```
 
-| Proces | Kern | Gebruikt gegevens over |
-|---|---|---|
-| **Collectie** | Speelgoed toevoegen, bijhouden en afvoeren | Speelgoed |
-| **Leden** | Inschrijven, abonnement en betaling, uitschrijven | Personen, betalingen |
-| **Uitleen** | Wie heeft wat, tot wanneer, en is het compleet terug | Speelgoed, leden (alleen wie) |
-| **Communicatie** | Laten zien wat er is en wanneer we open zijn | Speelgoed, agenda, nieuws; e-mailadressen (nieuwsbrief) |
-| **Rapportage** | Statistieken, jaarverslag | Uitleningen, zonder namen |
+🟢 openbaar · 🟠 intern · 🔴 persoonsgegevens die buiten het systeem blijven
 
-## A3. Welke gegevens zijn er, en hoe gevoelig?
+### Welke persoonsgegevens in het systeem?
 
-| Gegeven | Gevoeligheid | Waarvoor nodig |
-|---|---|---|
-| Speelgoed (naam, code, foto, onderdelen, categorie) | Openbaar | Catalogus, uitlenen |
-| Agenda, nieuws, openingstijden | Openbaar | Website |
-| Uitleningen (welk stuk, wanneer, tot wanneer, compleet?) | Intern | Uitlenen, statistieken |
-| **Lidnummer** (of pasnummer) | Intern, nauwelijks herleidbaar | Uitlenen: wie heeft wat |
-| **Gezinsnaam** | Persoonsgegeven | Herkennen aan de balie |
-| **E-mailadres** | Persoonsgegeven | Herinneringen, contact |
-| **Telefoonnummer** | Persoonsgegeven | Contact bij te laat |
-| **Adres** | Persoonsgegeven | Ophalen bij niet terugbrengen (zelden) |
-| **Abonnement, betalingen, boetes** | Persoonsgegeven, financieel | Ledenadministratie |
-| **Gegevens over kinderen** (namen, leeftijden) | Gevoelig | Niet nodig. Niet vastleggen |
+Voor uitlenen hoef je alleen te weten **wie** iets heeft. Daarvoor is een lidnummer genoeg.
 
-## A4. Waar staan persoonsgegevens? De keuze
+| | **A** Alles | **B** Alleen lidnummer | ⭐ **C** Lidnummer + naam + e-mail |
+|---|:---:|:---:|:---:|
+| In het systeem | naam, adres, e-mail, telefoon, betalingen | lidnummer | lidnummer, gezinsnaam, e-mail* |
+| In de ledenadministratie | — | al het andere | adres, telefoon, betalingen |
+| Naam zien aan de balie | ✅ | ❌ | ✅ |
+| Automatische herinneringen | ✅ | ❌ | ✅ |
+| Gevolgen van een datalek | 🔴 groot | 🟢 zeer klein | 🟠 beperkt |
+| Twee lijsten bijhouden | 🟢 nee | 🔴 ja | 🟠 deels |
 
-Het uitlenen zelf heeft maar één ding nodig: **weten wie een stuk speelgoed heeft**. Daarvoor is een
-lidnummer genoeg. De rest (naam, adres, telefoon, betalingen) is nodig voor de ledenadministratie en
-voor contact als er iets misgaat. De vraag is of die gegevens in het nieuwe systeem moeten staan,
-of daarbuiten.
+\* alleen met toestemming van het lid. **Advies: C.** B is de meest terughoudende keuze.
 
-| | **A. Alles in het systeem** | **B. Alleen lidnummer in het systeem** | **C. Lidnummer + naam + e-mail** |
-|---|---|---|---|
-| **In het systeem** | Naam, adres, e-mail, telefoon, abonnement | Lidnummer (eventueel voornaam of initiaal) | Lidnummer, gezinsnaam, e-mail (alleen met toestemming) |
-| **Daarbuiten** (kaartenbak of ledenlijst bij de secretaris) | Niets | Naam, adres, e-mail, telefoon, abonnement, betalingen | Adres, telefoon, abonnement, betalingen |
-| **Aan de balie** | Alles in één scherm | Lid noemt nummer of toont pasje | Naam zichtbaar, contact via e-mail |
-| **Automatische herinneringen (B4)** | ✅ | ❌ Handmatig via kaartenbak | ✅ |
-| **Gevolgen van een datalek** | Groot | Zeer klein | Beperkt |
-| **AVG-werk** | Meest: verwerkersovereenkomst, beveiliging, inzage, bewaartermijnen | Minst | Gemiddeld |
-| **Dubbel bijhouden** | Nee | Ja: twee lijsten, gekoppeld via lidnummer | Deels |
-| **Afhankelijk van één persoon of plek** | Nee | Ja: zonder kaartenbak geen contact | Beperkt |
+**Altijd, welke optie ook:**
 
-**Advies: optie C**, met deze afspraken:
-
-- Het systeem bewaart alleen wat nodig is om uit te lenen en te herinneren: **lidnummer, gezinsnaam
-  en e-mailadres** (dat laatste alleen als het lid daarmee instemt).
-- **Adres, telefoon, abonnement en betalingen** blijven in de ledenadministratie van secretaris en
-  penningmeester (kaartenbak of een eigen beveiligd bestand), gekoppeld via het lidnummer.
-- **Geen gegevens over kinderen.**
-- **Uitleengeschiedenis** wordt na een bewaartermijn (bijvoorbeeld 2 jaar) losgekoppeld van het lid;
-  de statistiek per speelgoed blijft.
-- Kiest het bestuur voor maximale terughoudendheid, dan is **optie B** goed te doen. Herinneringen
-  gaan dan met de hand, en het systeem bevat vrijwel geen persoonsgegevens meer.
-
-Onafhankelijk van de keuze:
-
-- **Op de openbare website staan nooit persoonsgegevens.** De website toont alleen catalogus,
-  agenda en nieuws. Of een stuk "uitgeleend" is, is zichtbaar; aan wie niet.
-- **Laposta** bewaart de e-mailadressen van de nieuwsbrief. Dat is een aparte lijst, met aparte
-  toestemming. We koppelen die niet automatisch aan de ledenlijst, zodat duidelijk blijft waar een
-  lid voor heeft gekozen.
-- **Eén privacyverklaring** op de website beschrijft eerlijk welke gegevens waar staan: systeem,
-  ledenadministratie en Laposta. Zo is er geen schijn dat gegevens overal gedeeld worden.
-
-## A5. Gegevens per plek (bij optie C)
-
-| Plek | Gegevens | Wie heeft toegang | Bewaartermijn |
-|---|---|---|---|
-| **Website (openbaar)** | Catalogus, agenda, nieuws, beschikbaarheid | Iedereen | n.v.t. |
-| **Beheer (systeem)** | Speelgoed, uitleningen, lidnummer, gezinsnaam, e-mail | 8 beheerders, met persoonlijk account | Tot uitschrijving; uitleengeschiedenis 2 jaar herleidbaar |
-| **Ledenadministratie** | Adres, telefoon, abonnement, betalingen | Secretaris, penningmeester | Volgens wettelijke termijnen (financieel 7 jaar) |
-| **Laposta** | E-mailadres nieuwsbrief | Communicatie | Tot afmelden |
-| **GitHub** | Code en documentatie, nooit persoonsgegevens | Openbaar | n.v.t. |
-
-## A6. Besluiten voor het bestuur (deel A)
-
-1. Optie A, B of C voor persoonsgegevens in het systeem?
-2. Waar staat de ledenadministratie (kaartenbak, beveiligd bestand), en wie beheert die?
-3. Krijgen leden een lidnummer of pasje? (Nodig bij optie B en C.)
-4. Bewaartermijn voor de uitleengeschiedenis: 2 jaar herleidbaar, daarna alleen statistiek?
+- 🌐 Geen persoonsgegevens op de website: wel *dat* iets is uitgeleend, niet *aan wie*.
+- 🧒 Geen gegevens over kinderen.
+- ✉️ Laposta blijft een aparte lijst, met eigen toestemming, niet gekoppeld aan de ledenlijst.
+- ⏳ Uitleengeschiedenis na 2 jaar losgekoppeld van het lid; alleen de statistiek blijft.
+- 📄 Eén privacyverklaring die eerlijk zegt wat waar staat.
 
 ---
 
-# Deel B: stappenplan
-
-## B1. Overzicht
+## B. Stappenplan
 
 ```mermaid
 flowchart LR
-    S1[1. Demoversie<br>laten zien] --> S2[2. Versie<br>continu hosten]
-    S2 --> S3[3. Uitleensysteem<br>vervangen]
-    S3 --> S4[4. Catalogus<br>op nieuwe site]
-    S4 --> S5[5. Website migreren,<br>WordPress uit]
+    classDef nep fill:#e5eefb,stroke:#2b4f86,color:#1b3156
+    classDef echt fill:#fdecd8,stroke:#9a4a00,color:#5a2c00
+
+    S1["1️⃣ Demo laten zien<br>Codespaces"]:::nep
+    S2["2️⃣ Continu hosten<br>testadres"]:::nep
+    S3["3️⃣ Uitleensysteem<br>vervangen"]:::echt
+    S4["4️⃣ Catalogus op<br>nieuwe site"]:::echt
+    S5["5️⃣ Website migreren<br>WordPress uit"]:::echt
+
+    S1 -- "🔒 inloggen,<br>HTTPS, fouten" --> S2
+    S2 -- "🔒 IT-basis,<br>back-up, privacy" --> S3
+    S3 --> S4 --> S5
 ```
 
-| Stap | Doel | Echte persoonsgegevens? | Na deze stap |
-|---|---|---|---|
-| **1. Demoversie laten zien** | Feedback van bestuur en vrijwilligers | Nee, verzonnen | Wensen en besluiten bekend |
-| **2. Versie continu hosten** | Altijd bereikbare testversie bij de gekozen hoster | Nee, verzonnen | Hoster gekozen, IT-basis op orde |
-| **3. Uitleensysteem vervangen** | Uitlenen via het systeem in plaats van de Google Sheet | **Ja** | Google Sheet gearchiveerd |
-| **4. Catalogus op de nieuwe site** | Eén assortiment: de WordPress-catalogus vervalt | Nee | Geen dubbel bijhouden meer |
-| **5. Website migreren** | Hele website over, WordPress opgezegd | Nee | Eén systeem |
+🔵 verzonnen gegevens · 🟠 echte gegevens · 🔒 moet af zijn voordat we verder gaan
 
-## B2. De stappen
-
-### Stap 1. Demoversie uitwerken en laten zien
-
-Via GitHub Codespaces, steeds voor een sessie van maximaal ca. 4 uur.
-
-- Demoversie verder uitwerken op basis van de reacties op de eerste demo.
-- Delen via een tijdelijke openbare link, met wachtwoord, alleen verzonnen gegevens.
-- Feedback ophalen bij bestuur en een paar baliemedewerkers.
-- Besluiten nemen: techniek en hosting (ontwerpdocument §12), persoonsgegevens (deel A).
-
-**Klaar als:** het bestuur akkoord is met de richting, en de besluiten genomen zijn.
-
-### Stap 2. Versie continu hosten
-
-- Hostingpakket afsluiten (proefmaand), checklist uit het ontwerpdocument §5 afwerken.
-- Een vast testadres, bijvoorbeeld een tijdelijk adres van de hoster of `test.` op een eigen
-  domein. Het domein `speelotheekmm.com` blijft voorlopig bij WordPress.
-- **IT-basis bouwen** (ontwerpdocument §7, punten 1–7): veilige database-wijzigingen, persoonlijke
-  accounts en veilig inloggen, foutafhandeling en bewaking, back-ups, online zetten vanuit GitHub,
-  automatische tests.
-- Onderhoudshandleiding schrijven.
-
-**Klaar als:** de testversie altijd bereikbaar is, de IT-basis af is en een terugzet-oefening gelukt is.
-
-### Stap 3. Uitleensysteem vervangen
-
-- Functioneel ontwerp uitleen afronden: werkwijze aan de balie, regels (maximum per gezin,
-  boetes, schade), wie mag wat.
-- Gekozen optie voor persoonsgegevens inbouwen (deel A).
-- Gegevens overzetten uit de Google Sheet: speelgoed, leden (alleen wat we bewaren), lopende
-  uitleningen.
-- Beheerders inwerken: korte uitleg, een oefenmiddag.
-- **Een paar weken parallel draaien**: uitlenen in het systeem, de Sheet als vangnet.
-- Daarna de Google Sheet archiveren en de persoonsgegevens erin verwijderen.
-
-**Klaar als:** alle uitleningen een maand lang alleen via het systeem gingen, zonder problemen.
-
-**Let op:** vanaf deze stap staat het speelgoed in het nieuwe systeem én nog in WordPress. Dat is
-precies het dubbele bijhouden dat we willen voorkomen. Houd de tijd tot stap 4 daarom kort, en
-voeg in die periode nieuw speelgoed alleen in het nieuwe systeem toe.
-
-### Stap 4. Catalogus op de nieuwe site
-
-Dit kan **vóór** de complete verhuizing van de website.
-
-- De openbare catalogus van het nieuwe systeem komt online op het testadres of een subdomein
-  (bijvoorbeeld `speelgoed.speelotheekmm.com`).
-- Op de huidige WordPress-site verwijst het menu-item "Speelgoed" naar die nieuwe catalogus.
-- De WooCommerce-catalogus in WordPress wordt uitgezet.
-- Nieuw speelgoed promoten (backlog B5) en eenvoudig toevoegen met foto's (B6) horen hier.
-
-**Klaar als:** het speelgoed nog maar op één plek wordt bijgehouden.
-
-### Stap 5. Website migreren, WordPress uit
-
-- Overige pagina's, nieuws en agenda overzetten; teksten nalopen.
-- Oude adressen doorsturen naar de nieuwe pagina's, zodat links en zoekmachines blijven werken.
-- Domein `speelotheekmm.com` verhuizen naar de nieuwe hoster.
-- Privacyverklaring publiceren (deel A).
-- WordPress-abonnement opzeggen, na een laatste export als archief.
-
-**Klaar als:** de hele site op het nieuwe systeem draait en WordPress is opgezegd.
-
-## B3. Wanneer de IT-basis af moet zijn
-
-De volgorde van de IT-punten volgt de risico's:
-
-| Vóór stap | Moet af zijn | Waarom |
+| Stap | Wat | Klaar als |
 |---|---|---|
-| 2 (continu online) | Veilig inloggen, HTTPS, foutafhandeling, beveiliging van de webmap | De site staat dan permanent op internet |
-| 3 (echte ledengegevens) | Alles uit §7 van het ontwerpdocument, plus de keuze voor persoonsgegevens, verwerkersovereenkomst en privacyverklaring | Vanaf hier is er echte data om te beschermen |
-| 5 (domein verhuizen) | Doorsturen van oude adressen, monitoring op het echte domein | Bezoekers en zoekmachines mogen niets merken |
+| **1** Demo | Uitwerken, laten zien, feedback ophalen | Bestuur akkoord met richting en besluiten |
+| **2** Hosten | Hoster kiezen, IT-basis bouwen, onderhoudshandleiding | Testversie altijd bereikbaar, terugzetten geoefend |
+| **3** Uitleen | Gegevens uit de Sheet overzetten, beheerders inwerken, paar weken parallel | Een maand alleen via het systeem; Sheet gearchiveerd |
+| **4** Catalogus | Nieuwe catalogus online; WordPress-menu "Speelgoed" verwijst ernaar | Speelgoed op één plek bijgehouden |
+| **5** Website | Pagina's over, oude links doorsturen, domein verhuizen | WordPress opgezegd |
 
-## B4. Besluiten voor het bestuur (deel B)
+> ⚠️ **Tussen stap 3 en 4** staat het speelgoed tijdelijk op twee plekken. Houd die periode kort en
+> voeg nieuw speelgoed dan alleen in het nieuwe systeem toe.
 
-1. Akkoord met deze volgorde, en met de catalogus (stap 4) vóór de hele website (stap 5)?
-2. Wie is per stap het aanspreekpunt, en welke baliemedewerkers testen mee?
-3. Hoe lang mag het parallel draaien in stap 3 duren?
+---
+
+## Besluiten voor het bestuur
+
+1. Welke optie voor persoonsgegevens: **A, B of C**?
+2. Waar staat de ledenadministratie, en wie beheert die?
+3. Krijgen leden een **lidnummer of pasje**?
+4. Akkoord met **2 jaar** bewaartermijn voor de uitleengeschiedenis?
+5. Akkoord met de **volgorde** van het stappenplan, met de catalogus vóór de hele website?
+6. Wie is per stap **aanspreekpunt**, en welke baliemedewerkers testen mee?
