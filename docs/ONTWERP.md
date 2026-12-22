@@ -305,12 +305,24 @@ afvoeren en het juist indelen van speelgoed.
 **B9. Minder geldstromen, lagere bankkosten**
 
 *Aanleiding:* de bankkosten zijn een relatief groot deel van de begroting, onder meer door de
-verplichte controles (KYC) die banken bij verenigingen moeten doen.
+verplichte controles (KYC) die banken bij verenigingen moeten doen. Het probleem zit in de **vaste
+kosten van het aanhouden van de rekening**, niet in de transactiekosten.
 
-*Idee:* het uitlenen zo inrichten dat er (bijna) niet meer afgerekend hoeft te worden. Dit is
-vooral een vraag over het bedrijfsmodel; techniek kan het wel mogelijk maken.
+*Huidige situatie:* een bankrekening met een klein pinapparaat. Abonnementen en soms een kleine
+boete worden ter plekke gepind. Dat werkt goed.
 
-Richtingen om te verkennen:
+*Idee:* kijken of het met minder bankzaken kan, of zelfs zonder eigen rekening. Dit is vooral een
+vraag over het bedrijfsmodel; techniek kan het wel mogelijk maken.
+
+*Beperking:* helemaal zonder rekening is niet realistisch zolang de speelotheek zelf kosten
+betaalt, zoals hosting en het domein. Zonder rekening kan alleen als iemand anders de
+geldzaken voor ons doet (zie "onderdak bij een partner").
+
+*Eerste actie:* de nieuwe penningmeester haalt bij de overdracht op wat de vorige penningmeester
+hierover al heeft uitgezocht.
+
+Richtingen om te verkennen. Alleen de laatste twee pakken de vaste rekeningkosten direct aan; de
+andere verminderen vooral het aantal betalingen:
 
 | Richting | Wat het is | Wat het oplost | Kanttekening |
 |---|---|---|---|
@@ -318,9 +330,9 @@ Richtingen om te verkennen:
 | **Puntensysteem / strippenkaart** | Eenmalig of jaarlijks tegoed; het systeem houdt per lid de punten bij | Geen afrekenen per uitlening | Het geld moet nog steeds ergens binnenkomen |
 | **Boetes zonder geld** | Bij te laat: punten eraf, een herinnering, of tijdelijk niet lenen | Geen kleine boetebetalingen | Minder prikkel? Regels aanpassen |
 | **Betalen in natura** | Meehelpen als vrijwilliger in plaats van contributie (bestaat deels al: €20) | Minder betalingen | Niet voor iedereen |
-| **Onderdak bij een partner** | Een andere organisatie (bijv. dorpshuis, bibliotheek, stichting) int en beheert namens ons | Mogelijk geen eigen rekening nodig | Afhankelijkheid; afspraken nodig |
 | **Volledig gratis lidmaatschap** | Financiering via subsidie, fondsen of sponsoring | Geen betalingen van leden | Subsidie vraagt meestal ook een rekening |
-| **Goedkopere bank** | Tarieven voor verenigingen vergelijken | Lagere kosten, zelfde model | Minst ingrijpend |
+| **Onderdak bij een partner** | Een andere organisatie (bijv. dorpshuis, bibliotheek, stichting) int en beheert namens ons | Mogelijk geen eigen rekening nodig | Afhankelijkheid; afspraken nodig |
+| **Goedkopere bank of pakket** | Tarieven voor verenigingen vergelijken, inclusief het pinapparaat | Lagere kosten, zelfde model | Minst ingrijpend |
 
 Een QR-code maakt betalen makkelijker, maar het geld komt dan nog steeds op een rekening
 binnen. Of een vereniging zonder eigen rekening kan (of mag) werken, moet uitgezocht worden door
@@ -358,7 +370,8 @@ komen, staan in [Werkwijze, persoonsgegevens en stappenplan](WERKWIJZE-EN-STAPPE
 6. Akkoord met inloggen via Google voor beheerders (§10, B2)? Hebben alle beheerders een
    Google-account, of willen we dat juist niet?
 7. Akkoord met de voorgestelde prioriteiten in de backlog (§10)?
-8. Wie verkent een ander betaalmodel om bankkosten te besparen (§10, B9)?
+8. Verkenning van lagere bankkosten (§10, B9): de nieuwe penningmeester haalt eerst op wat al is
+   uitgezocht. Daarna bepalen of het de moeite waard is.
 
 ## Bijlage: begrippen
 
