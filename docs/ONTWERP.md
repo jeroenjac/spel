@@ -314,9 +314,10 @@ boete worden ter plekke gepind. Dat werkt goed.
 *Idee:* kijken of het met minder bankzaken kan, of zelfs zonder eigen rekening. Dit is vooral een
 vraag over het bedrijfsmodel; techniek kan het wel mogelijk maken.
 
-*Beperking:* helemaal zonder rekening is niet realistisch zolang de speelotheek zelf kosten
-betaalt, zoals hosting en het domein. Zonder rekening kan alleen als iemand anders de
-geldzaken voor ons doet (zie "onderdak bij een partner").
+*Beperking:* waarschijnlijk is een eigen rekening nodig zolang de speelotheek zelf kosten
+betaalt, zoals hosting en domein. Een mogelijke uitweg is een partner die de geldzaken voor ons
+doet (zie "onderdak bij een partner"). Dit is een redenering, niet uitgezocht: navragen bij de
+overdracht.
 
 *Eerste actie:* de nieuwe penningmeester haalt bij de overdracht op wat de vorige penningmeester
 hierover al heeft uitgezocht.
