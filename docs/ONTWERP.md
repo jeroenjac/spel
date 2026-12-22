@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Status** | Concept, ter bespreking in het bestuur |
-| **Versie** | 0.3, 21 december 2026 |
+| **Versie** | 0.4, 22 december 2026 |
 | **Opgesteld door** | Claude (AI-assistent), in opdracht van een bestuurslid |
 
 Dit document beschrijft de technische keuzes voor een nieuwe website met uitleensysteem: welke
@@ -214,6 +214,8 @@ alvast rekening met alle items, zodat ze later toe te voegen zijn zonder grote a
 | B5 | Nieuw speelgoed promoten op de website en via de maillijst (Laposta) en andere kanalen | Functioneel | Midden | Open |
 | B6 | Nieuw speelgoed eenvoudig toevoegen, met foto's, ook direct met de camera van een mobiel | Functioneel | Hoog, i.v.m. vernieuwing assortiment | Deels in proefversie |
 | B7 | Korte feedback van het lid bij het inleveren, zichtbaar in de statistieken | Functioneel | Midden; vroeg beginnen, want het wordt pas waardevol als er veel is verzameld | Open |
+| B8 | Stip op de horizon: een uitleen-app voor uitleenvrijwilligers | Functioneel / technisch | Lange termijn, pas als de rest op orde is | Idee |
+| B9 | Ander betaalmodel met minder of geen geldstromen (bijv. punten of eenmalig betalen), zodat de hoge bankkosten omlaag kunnen | Bedrijfsmodel | Verkennen; eerst uitzoeken buiten de techniek | Idee |
 
 ### Gevolgen voor het ontwerp
 
@@ -287,6 +289,47 @@ afvoeren en het juist indelen van speelgoed.
 - **Past in stap 3** van het stappenplan (uitleensysteem vervangen), omdat het onderdeel is van
   het terugbrengen.
 
+**B8. Uitleen-app (stip op de horizon)**
+
+- **Doel:** uitlenen voelt als een echte app op telefoon of tablet: eigen icoon, schermvullend,
+  snel, met de camera. In eerste instantie voor uitleenvrijwilligers; voor leden eventueel later.
+- **Eerste stap: een installeerbare web-app (PWA)** op de huidige techniek en hosting. Geen
+  app-winkel, geen ontwikkelaarsaccount, geen tweede systeem om te onderhouden.
+- **Pas als dat tegenvalt** (zorg: een web-app "voelt nep") een echte app uit de app-winkels. Dat
+  kost meer: bij Apple ca. €99 per jaar, een keuring bij elke update en meer onderhoud. Dat botst
+  met de wens om zonder vaste ontwikkelaar te kunnen beheren.
+- **Gevolg voor de keuzes nu:** geen. Wat een app later nodig heeft, doen we al: HTTPS, een beheer
+  dat goed werkt op een telefoon (B6), veilig inloggen (B2) en de logica los van de pagina's.
+- Geen stap in het stappenplan: dit komt pas na stap 5.
+
+**B9. Minder geldstromen, lagere bankkosten**
+
+*Aanleiding:* de bankkosten zijn een relatief groot deel van de begroting, onder meer door de
+verplichte controles (KYC) die banken bij verenigingen moeten doen.
+
+*Idee:* het uitlenen zo inrichten dat er (bijna) niet meer afgerekend hoeft te worden. Dit is
+vooral een vraag over het bedrijfsmodel; techniek kan het wel mogelijk maken.
+
+Richtingen om te verkennen:
+
+| Richting | Wat het is | Wat het oplost | Kanttekening |
+|---|---|---|---|
+| **Eén betaling per jaar** | Alleen het jaarabonnement; geen losse bedragen voor boetes of schade | Veel minder kleine betalingen | Rekening blijft nodig |
+| **Puntensysteem / strippenkaart** | Eenmalig of jaarlijks tegoed; het systeem houdt per lid de punten bij | Geen afrekenen per uitlening | Het geld moet nog steeds ergens binnenkomen |
+| **Boetes zonder geld** | Bij te laat: punten eraf, een herinnering, of tijdelijk niet lenen | Geen kleine boetebetalingen | Minder prikkel? Regels aanpassen |
+| **Betalen in natura** | Meehelpen als vrijwilliger in plaats van contributie (bestaat deels al: €20) | Minder betalingen | Niet voor iedereen |
+| **Onderdak bij een partner** | Een andere organisatie (bijv. dorpshuis, bibliotheek, stichting) int en beheert namens ons | Mogelijk geen eigen rekening nodig | Afhankelijkheid; afspraken nodig |
+| **Volledig gratis lidmaatschap** | Financiering via subsidie, fondsen of sponsoring | Geen betalingen van leden | Subsidie vraagt meestal ook een rekening |
+| **Goedkopere bank** | Tarieven voor verenigingen vergelijken | Lagere kosten, zelfde model | Minst ingrijpend |
+
+Een QR-code maakt betalen makkelijker, maar het geld komt dan nog steeds op een rekening
+binnen. Of een vereniging zonder eigen rekening kan (of mag) werken, moet uitgezocht worden door
+penningmeester en bestuur, eventueel met advies; dit document geeft daar geen oordeel over.
+
+*Gevolg voor het ontwerp:* een puntensaldo per lid is technisch eenvoudig toe te voegen. Kiest
+het bestuur voor punten, dan hoort dat bij optie C voor persoonsgegevens (een saldo per lidnummer,
+geen betaalgegevens in het systeem).
+
 ## 11. Planning
 
 | Fase | Inhoud | Status |
@@ -315,6 +358,7 @@ komen, staan in [Werkwijze, persoonsgegevens en stappenplan](WERKWIJZE-EN-STAPPE
 6. Akkoord met inloggen via Google voor beheerders (§10, B2)? Hebben alle beheerders een
    Google-account, of willen we dat juist niet?
 7. Akkoord met de voorgestelde prioriteiten in de backlog (§10)?
+8. Wie verkent een ander betaalmodel om bankkosten te besparen (§10, B9)?
 
 ## Bijlage: begrippen
 
@@ -324,6 +368,8 @@ komen, staan in [Werkwijze, persoonsgegevens en stappenplan](WERKWIJZE-EN-STAPPE
 | **MySQL / MariaDB** | Database waarin de gegevens staan |
 | **Gedeelde webhosting** | Een plek op een server van een hoster, die het onderhoud van de server doet |
 | **Uitleenvrijwilliger** | Vrijwilliger die uitleningen op de laptop invoert; heeft daarvoor een account voor het beheer (in dit document ook "beheerder") |
+| **KYC** | *Know your customer*: de controles die banken verplicht doen naar wie een rekening heeft en wie erachter zit |
+| **PWA** | Een website die je als app op je telefoon kunt installeren, met eigen icoon en schermvullend |
 | **VPS** | Een eigen virtuele server, die je zelf moet bijhouden; voor ons niet nodig |
 | **GitHub** | Website waar de code en de documentatie bewaard worden, met alle wijzigingen |
 | **Codespaces** | Een testcomputer in de browser, via GitHub |
