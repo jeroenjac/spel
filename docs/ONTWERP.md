@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Status** | Concept, ter bespreking in het bestuur |
-| **Versie** | 0.4, 22 december 2026 |
+| **Versie** | 0.5, 28 december 2026 |
 | **Opgesteld door** | Claude (AI-assistent), in opdracht van een bestuurslid |
 
 Dit document beschrijft de technische keuzes voor een nieuwe website met uitleensysteem: welke
@@ -13,6 +13,15 @@ werkwijze.
 
 Wat nu in deze repository staat, is een **proefversie** om ideeën aan te toetsen. Het is nog niet
 klaar voor gebruik met echte ledengegevens.
+
+**In het kort**
+
+- 💻 Voorstel: een **eigen systeem in PHP + MySQL**, op gewone, goedkope webhosting (orde van
+  enkele euro's per maand).
+- 🧪 Wat hier nu staat is een **proefversie** om te laten zien wat kan; nog geen echte ledengegevens.
+- 🔴 **5 van de 11 IT-punten** (§7) moeten opgelost zijn vóór livegang; nu nog open.
+- 🗳️ Het bestuur neemt **8 besluiten** (§12): vooral over hosting, inloggen voor beheerders en de
+  volgorde van wensen.
 
 ---
 
