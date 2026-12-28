@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Status** | Concept, ter bespreking in het bestuur |
-| **Versie** | 0.5, 28 december 2026 |
+| **Versie** | 0.6, 28 december 2026 |
 | **Opgesteld door** | Claude (AI-assistent), in opdracht van een bestuurslid |
 
 Dit document beschrijft de technische keuzes voor een nieuwe website met uitleensysteem: welke
@@ -137,9 +137,9 @@ alternatief.
 - [ ] Back-ups: wat wordt er bewaard, hoe lang, en hoe zet je iets terug?
 - [ ] HTTPS via Let's Encrypt werkt.
 - [ ] Verwerkersovereenkomst (AVG) is beschikbaar.
-- [ ] Geplande taken (cronjobs) zijn mogelijk (voor B4).
-- [ ] Mail versturen vanaf ons eigen domein werkt, met SPF/DKIM (voor B4).
-- [ ] Uploadlimiet en geheugenlimiet van PHP zijn voldoende voor foto's (voor B6).
+- [ ] Geplande taken (cronjobs) zijn mogelijk (voor [issue #2](https://github.com/jeroenjac/spel/issues/2)).
+- [ ] Mail versturen vanaf ons eigen domein werkt, met SPF/DKIM (voor [issue #2](https://github.com/jeroenjac/spel/issues/2)).
+- [ ] Uploadlimiet en geheugenlimiet van PHP zijn voldoende voor foto's (voor [issue #1](https://github.com/jeroenjac/spel/issues/1)).
 
 **Domeinnaam:** `speelotheekmm.com` staat nu bij WordPress.com en moet verhuisd worden.
 
@@ -211,93 +211,18 @@ De tarieven en regels hierboven komen van de huidige website en moeten bevestigd
 
 ## 10. Feature-backlog
 
-Lijst van gewenste functies en wensen. De prioriteiten zijn een eerste voorstel. Het ontwerp houdt
-alvast rekening met alle items, zodat ze later toe te voegen zijn zonder grote aanpassingen.
+De backlog staat niet meer in dit document, maar in **GitHub Issues** van deze repository, met
+een **Project-bord** erbovenop om te prioriteren:
 
-| # | Functie / wens | Soort | Prioriteit (voorstel) | Status |
-|---|---|---|---|---|
-| B1 | Eén assortiment voor uitlenen en website | Functioneel | Hoog | In proefversie aanwezig |
-| B2 | Echt veilig inloggen, eventueel via een bestaande inlogdienst | Technisch | Hoog, vóór livegang | Open, keuze nodig |
-| B3 | Statistieken: welk speelgoed wordt vaak en hoe lang uitgeleend | Functioneel | Laag, maar gegevens vanaf dag 1 bewaren | Concept in proefversie (met verzonnen gegevens) |
-| B4 | Automatische e-mailherinneringen als iemand speelgoed lang heeft | Functioneel | Midden | Open |
-| B5 | Nieuw speelgoed promoten op de website en via de maillijst (Laposta) en andere kanalen | Functioneel | Midden | Open |
-| B6 | Nieuw speelgoed eenvoudig toevoegen, met foto's, ook direct met de camera van een mobiel | Functioneel | Hoog, i.v.m. vernieuwing assortiment | Deels in proefversie |
-| B7 | Korte feedback van het lid bij het inleveren, zichtbaar in de statistieken | Functioneel | Midden; vroeg beginnen, want het wordt pas waardevol als er veel is verzameld | Open |
-| B8 | Stip op de horizon: een uitleen-app voor uitleenvrijwilligers | Functioneel / technisch | Lange termijn, pas als de rest op orde is | Idee |
-| B9 | Ander betaalmodel met minder of geen geldstromen (bijv. punten of eenmalig betalen), zodat de hoge bankkosten omlaag kunnen | Bedrijfsmodel | Verkennen; eerst uitzoeken buiten de techniek | Idee |
-| B10 | Opmerkingen bij inleveren, gekoppeld aan speelgoed en/of lid, met status open/afgehandeld | Functioneel | Midden; nuttig zodra er meer dan incidenteel iets misgaat | Idee |
+- 📋 Alle wensen: https://github.com/jeroenjac/spel/issues
+- 🗂️ Prioriteiten/bord: https://github.com/jeroenjac/spel/projects
 
-### Gevolgen voor het ontwerp
+Elk issue heeft een label voor het soort (`functioneel` of `technisch`) en bevat, waar van
+toepassing, de gevolgen voor het ontwerp die eerder in dit document stonden.
 
-**B2. Veilig inloggen** (hangt samen met IT-punt 2 in §7)
+### Toekomstvisie (eventueel)
 
-| Optie | Voordelen | Nadelen |
-|---|---|---|
-| **Inloggen met Google** (OpenID Connect), alleen voor e-mailadressen die we in het beheer toelaten | Geen wachtwoorden bij ons opgeslagen; tweestapsverificatie, blokkades en "wachtwoord vergeten" regelt Google; beheerders kennen het | Elke beheerder heeft een Google-account nodig; afhankelijk van Google; iets meer code, die precies goed moet zijn |
-| **Eigen accounts met tweestapsverificatie** (wachtwoord + code uit een authenticator-app) | Geen externe partij nodig | Wij zijn verantwoordelijk voor wachtwoorden, blokkades en herstel bij een verloren telefoon |
-| **Inloglink per e-mail** (geen wachtwoord, een eenmalige link) | Eenvoudig voor gebruikers | Zo veilig als de mailbox van de beheerder; vereist betrouwbaar mail versturen (zie B4) |
-
-Advies: **inloggen met Google**, met de lijst van toegelaten beheerders in onze eigen database. Zo
-kunnen we later van inlogdienst wisselen zonder dat de rest verandert (geen lock-in). Onafhankelijk
-van de keuze: ook een extra afscherming van `/beheer/` via de hoster overwegen. Besluit nodig in §12.
-
-**B3. Statistieken**
-- Uitleningen worden nooit gewist maar bewaard als geschiedenis; daaruit volgen aantallen en
-  uitleenduur per stuk speelgoed, per categorie en per periode.
-- AVG: na een bewaartermijn (bijvoorbeeld 2 jaar) wordt de koppeling met het lid weggehaald. De
-  statistiek per speelgoed blijft, zonder te weten wie het leende.
-
-**B4. E-mailherinneringen**
-- Vereist een **geplande taak** (cronjob) bij de hoster die dagelijks controleert wat te laat is, en
-  **betrouwbaar mail versturen** vanaf ons eigen domein (SPF/DKIM ingesteld, anders belandt het in
-  de spam).
-- Leden hebben een e-mailadres nodig en moeten weten dat ze herinneringen krijgen.
-- Vastleggen welke herinnering wanneer is verstuurd, zodat niemand dubbele mails krijgt.
-
-**B5. Nieuw speelgoed promoten**
-- Elk stuk speelgoed krijgt een datum "toegevoegd op"; de website toont dan automatisch een blok
-  "Nieuw binnen".
-- Voor Laposta: eerst eenvoudig, met een knop die een kant-en-klaar blok met het nieuwe speelgoed
-  (titel, foto, link) maakt om in een Laposta-mailing te plakken. Laposta heeft ook een API; of
-  automatisch koppelen de moeite waard is, zoeken we later uit. Een koppeling met Laposta mag nooit
-  nodig zijn om de site te laten werken.
-- Elke speelgoedpagina krijgt een nette voorbeeldweergave (titel, foto) bij delen via WhatsApp of
-  Facebook.
-
-**B6. Nieuw speelgoed eenvoudig toevoegen**
-- Het beheer moet goed werken op een telefoon. Een foto-knop opent op een mobiel direct de camera.
-- Foto's van telefoons zijn groot (vaak 3–10 MB). Ze worden al in de browser verkleind vóór het
-  uploaden, zodat de uploadlimiet en het geheugen van goedkope hosting geen probleem zijn.
-- Meerdere foto's per stuk speelgoed (bijvoorbeeld het spel en de onderdelen); dat vraagt een
-  aparte fototabel in de database.
-- Automatisch voorstel voor de volgende vrije speelgoedcode per categorie.
-
-**B7. Feedback bij het inleveren**
-
-Doel: naast *hoe vaak* en *hoe lang* ook weten *hoe het bevalt*, als hulp bij aanschaffen,
-afvoeren en het juist indelen van speelgoed.
-
-- **Bij het invoeren, in één tik.** Bij het terugbrengen vraagt de uitleenvrijwilliger "Hoe vond je
-  het?" en kiest een van drie smileys: 😀 leuk, 😐 gaat wel, 😞 viel tegen. Altijd over te slaan,
-  zodat het niemand ophoudt.
-- **Optioneel een paar vaste kenmerken** om aan te vinken, bijvoorbeeld: *veel mee gespeeld*,
-  *te moeilijk*, *te makkelijk*, *leeftijd klopt niet*, *lastig compleet te houden*. Vaste keuzes
-  zijn sneller dan typen en goed te tellen.
-- **Optioneel een korte opmerking** (max. ca. 200 tekens). Afspraak voor de uitleenvrijwilligers: geen namen
-  of andere persoonsgegevens noteren.
-- **In de statistieken** per stuk speelgoed: aantal reacties, verdeling van de smileys, de meest
-  gekozen kenmerken en de laatste opmerkingen. Plus een lijst "valt vaak tegen" als signaal voor
-  de collectiebeheerder.
-- **Bijvangst:** "leeftijd klopt niet" en "te moeilijk/makkelijk" helpen de ontbrekende
-  leeftijdsindicaties in de catalogus in te vullen.
-- **Privacy:** de feedback hoort bij het speelgoed, niet bij het lid. Bij het loskoppelen van de
-  uitleengeschiedenis (B3) blijft de feedback anoniem bewaard.
-- **In de database:** een aparte tabel met per teruggebrachte uitlening de smiley, de kenmerken
-  en de opmerking. De lijst met kenmerken is in het beheer aan te passen.
-- **Later mogelijk:** leden geven zelf feedback via een link in een bedankmail (vraagt B4), of
-  een badge "favoriet" op de website, alleen op basis van de totalen.
-- **Past in stap 3** van het stappenplan (uitleensysteem vervangen), omdat het onderdeel is van
-  het terugbrengen.
+Twee ideeën die verder vooruitkijken dan de rest van de backlog, en daarom (nog) geen issue zijn:
 
 **B8. Uitleen-app (stip op de horizon)**
 
@@ -309,7 +234,8 @@ afvoeren en het juist indelen van speelgoed.
   kost meer: bij Apple ca. €99 per jaar, een keuring bij elke update en meer onderhoud. Dat botst
   met de wens om zonder vaste ontwikkelaar te kunnen beheren.
 - **Gevolg voor de keuzes nu:** geen. Wat een app later nodig heeft, doen we al: HTTPS, een beheer
-  dat goed werkt op een telefoon (B6), veilig inloggen (B2) en de logica los van de pagina's.
+  dat goed werkt op een telefoon ([issue #1](https://github.com/jeroenjac/spel/issues/1)), veilig
+  inloggen ([issue #3](https://github.com/jeroenjac/spel/issues/3)) en de logica los van de pagina's.
 - Geen stap in het stappenplan: dit komt pas na stap 5.
 
 **B9. Minder geldstromen, lagere bankkosten**
@@ -353,25 +279,6 @@ penningmeester en bestuur, eventueel met advies; dit document geeft daar geen oo
 het bestuur voor punten, dan hoort dat bij optie C voor persoonsgegevens (een saldo per lidnummer,
 geen betaalgegevens in het systeem).
 
-**B10. Opmerkingen bij inleveren**
-
-Doel: operationele opvolging van dingen die misgaan bij het uitlenen, zodat niets blijft liggen —
-bijvoorbeeld een ontbrekend onderdeel dat een lid thuis nog gaat zoeken. Dit is iets anders dan B7:
-B7 is anoniem en gaat alleen over het speelgoed (voor statistiek); deze opmerkingen horen juist wél
-bij een lid en/of stuk speelgoed, en moeten actief opgevolgd worden tot ze zijn afgehandeld.
-
-- Een opmerking kan horen bij **het speelgoed**, **het lid**, of **beide** — dus twee losse,
-  optionele koppelingen in plaats van verplicht één van de twee.
-- Status **open** of **afgehandeld**: bij het opzoeken van een lid zie je in één oogopslag wat nog
-  openstaat, en je kunt 'm afsluiten zodra het is opgelost.
-- Zichtbaar op twee plekken: op de pagina van het lid (open opmerkingen over diegene) en op de
-  pagina van het speelgoed (open opmerkingen daarover).
-- Ontstaat meestal bij het inleveren (bouwt voort op het huidige vrije tekstveld bij een uitlening),
-  maar kan ook los worden toegevoegd.
-- **Privacy:** een opmerking bij een lid is een persoonsgegeven. Bij het loskoppelen van
-  uitleengeschiedenis na de bewaartermijn (zie B3) worden afgehandelde opmerkingen met een
-  lid-koppeling ook verwijderd of losgekoppeld.
-
 ## 11. Planning
 
 | Fase | Inhoud | Status |
@@ -397,9 +304,10 @@ komen, staan in [Werkwijze, persoonsgegevens en stappenplan](WERKWIJZE-EN-STAPPE
    een account van de vereniging, niet van één persoon.
 4. Wie (minimaal twee mensen) wordt technisch aanspreekpunt en leert het onderhoud?
 5. Lend Engine verder onderzoeken, of definitief laten vallen?
-6. Akkoord met inloggen via Google voor beheerders (§10, B2)? Hebben alle beheerders een
-   Google-account, of willen we dat juist niet?
-7. Akkoord met de voorgestelde prioriteiten in de backlog (§10)?
+6. Akkoord met inloggen via Google voor beheerders ([issue #3](https://github.com/jeroenjac/spel/issues/3))?
+   Hebben alle beheerders een Google-account, of willen we dat juist niet?
+7. Akkoord met de voorgestelde prioriteiten in de backlog (zie [Issues](https://github.com/jeroenjac/spel/issues)
+   en het [Project-bord](https://github.com/jeroenjac/spel/projects))?
 8. Verkenning van lagere bankkosten (§10, B9): de nieuwe penningmeester haalt eerst op wat al is
    uitgezocht. Daarna bepalen of het de moeite waard is.
 
