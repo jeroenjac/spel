@@ -340,6 +340,10 @@ Een QR-code maakt betalen makkelijker, maar het geld komt dan nog steeds op een 
 binnen. Of een vereniging zonder eigen rekening kan (of mag) werken, moet uitgezocht worden door
 penningmeester en bestuur, eventueel met advies; dit document geeft daar geen oordeel over.
 
+*Gevolg voor het ontwerp:* een puntensaldo per lid is technisch eenvoudig toe te voegen. Kiest
+het bestuur voor punten, dan hoort dat bij optie C voor persoonsgegevens (een saldo per lidnummer,
+geen betaalgegevens in het systeem).
+
 **B10. Opmerkingen bij inleveren**
 
 Doel: operationele opvolging van dingen die misgaan bij het uitlenen, zodat niets blijft liggen —
@@ -358,10 +362,6 @@ bij een lid en/of stuk speelgoed, en moeten actief opgevolgd worden tot ze zijn 
 - **Privacy:** een opmerking bij een lid is een persoonsgegeven. Bij het loskoppelen van
   uitleengeschiedenis na de bewaartermijn (zie B3) worden afgehandelde opmerkingen met een
   lid-koppeling ook verwijderd of losgekoppeld.
-
-*Gevolg voor het ontwerp:* een puntensaldo per lid is technisch eenvoudig toe te voegen. Kiest
-het bestuur voor punten, dan hoort dat bij optie C voor persoonsgegevens (een saldo per lidnummer,
-geen betaalgegevens in het systeem).
 
 ## 11. Planning
 
