@@ -216,6 +216,7 @@ alvast rekening met alle items, zodat ze later toe te voegen zijn zonder grote a
 | B7 | Korte feedback van het lid bij het inleveren, zichtbaar in de statistieken | Functioneel | Midden; vroeg beginnen, want het wordt pas waardevol als er veel is verzameld | Open |
 | B8 | Stip op de horizon: een uitleen-app voor uitleenvrijwilligers | Functioneel / technisch | Lange termijn, pas als de rest op orde is | Idee |
 | B9 | Ander betaalmodel met minder of geen geldstromen (bijv. punten of eenmalig betalen), zodat de hoge bankkosten omlaag kunnen | Bedrijfsmodel | Verkennen; eerst uitzoeken buiten de techniek | Idee |
+| B10 | Opmerkingen bij inleveren, gekoppeld aan speelgoed en/of lid, met status open/afgehandeld | Functioneel | Midden; nuttig zodra er meer dan incidenteel iets misgaat | Idee |
 
 ### Gevolgen voor het ontwerp
 
@@ -338,6 +339,25 @@ andere verminderen vooral het aantal betalingen:
 Een QR-code maakt betalen makkelijker, maar het geld komt dan nog steeds op een rekening
 binnen. Of een vereniging zonder eigen rekening kan (of mag) werken, moet uitgezocht worden door
 penningmeester en bestuur, eventueel met advies; dit document geeft daar geen oordeel over.
+
+**B10. Opmerkingen bij inleveren**
+
+Doel: operationele opvolging van dingen die misgaan bij het uitlenen, zodat niets blijft liggen —
+bijvoorbeeld een ontbrekend onderdeel dat een lid thuis nog gaat zoeken. Dit is iets anders dan B7:
+B7 is anoniem en gaat alleen over het speelgoed (voor statistiek); deze opmerkingen horen juist wél
+bij een lid en/of stuk speelgoed, en moeten actief opgevolgd worden tot ze zijn afgehandeld.
+
+- Een opmerking kan horen bij **het speelgoed**, **het lid**, of **beide** — dus twee losse,
+  optionele koppelingen in plaats van verplicht één van de twee.
+- Status **open** of **afgehandeld**: bij het opzoeken van een lid zie je in één oogopslag wat nog
+  openstaat, en je kunt 'm afsluiten zodra het is opgelost.
+- Zichtbaar op twee plekken: op de pagina van het lid (open opmerkingen over diegene) en op de
+  pagina van het speelgoed (open opmerkingen daarover).
+- Ontstaat meestal bij het inleveren (bouwt voort op het huidige vrije tekstveld bij een uitlening),
+  maar kan ook los worden toegevoegd.
+- **Privacy:** een opmerking bij een lid is een persoonsgegeven. Bij het loskoppelen van
+  uitleengeschiedenis na de bewaartermijn (zie B3) worden afgehandelde opmerkingen met een
+  lid-koppeling ook verwijderd of losgekoppeld.
 
 *Gevolg voor het ontwerp:* een puntensaldo per lid is technisch eenvoudig toe te voegen. Kiest
 het bestuur voor punten, dan hoort dat bij optie C voor persoonsgegevens (een saldo per lidnummer,
