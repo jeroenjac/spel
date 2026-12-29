@@ -34,13 +34,42 @@
         <input type="hidden" name="toy_id" value="<?= e($toy['id']) ?>">
         <input type="hidden" name="next" value="<?= e(current_page()) ?>">
         <label>Aan lid
-          <input type="text" name="member_id" list="members-list" placeholder="Typ een naam…" autocomplete="off" required>
-          <datalist id="members-list">
-            <?php foreach ($members as $m): ?><option value="<?= e($m['name']) ?> · #<?= e($m['id']) ?>"><?php endforeach ?>
-          </datalist>
+          <input type="text" id="member-search" placeholder="Typ een naam…" autocomplete="off" required>
+          <input type="hidden" name="member_id" id="member-search-id">
         </label>
+        <ul class="search-results" id="member-search-results"></ul>
         <button>Uitlenen (<?= (int)config()['loan_days'] ?> dagen)</button>
       </form>
+      <script>
+      (function () {
+        var members = <?= json_encode(array_map(
+            fn($m) => ['id' => (int)$m['id'], 'label' => $m['name']],
+            $members
+        ), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) ?>;
+        var input = document.getElementById('member-search');
+        var hidden = document.getElementById('member-search-id');
+        var list = document.getElementById('member-search-results');
+
+        input.addEventListener('input', function () {
+          hidden.value = '';
+          var q = input.value.trim().toLowerCase();
+          list.innerHTML = '';
+          if (!q) return;
+          members.filter(function (m) { return m.label.toLowerCase().includes(q); })
+            .slice(0, 15)
+            .forEach(function (m) {
+              var li = document.createElement('li');
+              li.textContent = m.label;
+              li.addEventListener('click', function () {
+                input.value = m.label;
+                hidden.value = m.id;
+                list.innerHTML = '';
+              });
+              list.appendChild(li);
+            });
+        });
+      })();
+      </script>
     <?php else: ?>
       <p>Dit speelgoed is <?= e(strtolower(TOY_STATUSES[$toy['status']] ?? $toy['status'])) ?> en kan niet uitgeleend worden.</p>
     <?php endif ?>

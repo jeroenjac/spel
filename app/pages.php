@@ -296,19 +296,13 @@ function page_loans(): void
     render('loans/index', ['loans' => q_all(OPEN_LOANS_SQL . ' ORDER BY l.due_on')], 'Uitgeleend');
 }
 
-/** Haalt een id uit tekst als "Naam · #7" (invoer met datalist), of gewoon een numerieke id. */
-function parse_id_suffix(string $value): int
-{
-    return preg_match('/#(\d+)\s*$/', $value, $m) ? (int)$m[1] : (int)$value;
-}
-
 function page_loan_create(): void
 {
     if (!is_post()) not_found();
     check_csrf();
     $fallback = url('loans');
     $toy = q_one('SELECT * FROM toys WHERE id = ?', [(int)post('toy_id')]);
-    $member = q_one('SELECT * FROM members WHERE id = ?', [parse_id_suffix(post('member_id'))]);
+    $member = q_one('SELECT * FROM members WHERE id = ?', [(int)post('member_id')]);
 
     if (!$toy || !$member) {
         flash('Kies een speelgoed én een lid.', 'error');
