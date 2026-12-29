@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Status** | Concept, ter bespreking in het bestuur |
-| **Versie** | 0.10, 29 december 2026 |
+| **Versie** | 0.11, 29 december 2026 |
 | **Opgesteld door** | Claude (AI-assistent), in opdracht van een bestuurslid |
 
 Dit document beschrijft de technische keuzes voor een nieuwe website met uitleensysteem: welke
@@ -115,19 +115,21 @@ verschil is klein.
 | | Cloud86 Start | Hetzner Webhosting S | netcup Webhosting 1000 |
 |---|---|---|---|
 | Land datacenter | Nederland (Groningen) | Duitsland / Finland | Duitsland / Oostenrijk |
-| Prijs per jaar (indicatie) | ca. €35,40 voor een jaar, na een proefmaand van enkele euro's (btw onduidelijk, zie hieronder) | ca. €20–23 + €8 eenmalig | ca. €27, inclusief domein |
+| Prijs per jaar (indicatie) | €35,40 in het eerste jaar, €47,40 vanaf jaar 2 (12 maanden; waarschijnlijk excl. btw) | ca. €20–23 + €8 eenmalig | ca. €27, inclusief domein |
 | SSH-toegang | ✅ | ❌ | ✅ |
 | Beheeromgeving | Plesk (gebruiksvriendelijk) | konsoleH | WCP (wat stroever) |
 | Domeinnaam | apart | apart (ca. €10–15/jaar) | inbegrepen |
 
 Prijzen komen uit vergelijkingssites en moeten op de sites van de hosters zelf gecontroleerd
-worden. Of de genoemde prijzen in- of exclusief btw zijn, is (nog) niet geverifieerd — controleer
-dit bij het bestellen zelf, of vraag het na bij de hoster.
+worden. Of de genoemde prijzen in- of exclusief btw zijn, is niet met zekerheid geverifieerd (bij
+Cloud86 waarschijnlijk excl. btw) — controleer dit bij het bestellen zelf, of vraag het na bij de
+hoster.
 
-**Advies:** begin met **een proefmaand bij Cloud86 Start** (enkele euro's, maandelijks opzegbaar).
-Gaan we door, dan geldt in principe een jaarcontract (ca. €35,40, btw-status onduidelijk). Cloud86
-heeft SSH en Plesk, en de installatie-instructies zijn daarop afgestemd. Valt het tegen, dan is
-Hetzner het alternatief.
+**Advies:** begin bij **Cloud86 Start** met de **proefperiode van 30 dagen**. Let op: dit gaat
+na die 30 dagen automatisch over in een **jaarcontract dat niet tussentijds opzegbaar is**
+(€35,40 in het eerste jaar). Wil je niet doorgaan, dan moet dat dus binnen die 30 dagen geregeld
+zijn. Cloud86 heeft SSH en Plesk, en de installatie-instructies zijn daarop afgestemd. Valt het
+tegen, dan is Hetzner het alternatief.
 
 Bij het bestellen vraagt Cloud86 om een domeinnaam: kies daar "een domein dat ik al heb" en vul
 `speelotheekmm.com` in. Dat hoeft niet meteen verhuisd te worden (dat kan later via "Mijn
@@ -240,7 +242,9 @@ komen, staan in [Werkwijze, persoonsgegevens en stappenplan](WERKWIJZE-EN-STAPPE
 ## 12. Besluiten voor het bestuur
 
 1. Akkoord met een eigen systeem in PHP + MySQL op gedeelde hosting (§3)?
-2. Akkoord met een proefmaand bij Cloud86 Start (§5)? Kosten: enkele euro's.
+2. Akkoord met Cloud86 Start (§5)? Let op: na de proefperiode van 30 dagen volgt automatisch een
+   niet-opzegbaar jaarcontract van €35,40 (eerste jaar), tenzij binnen die 30 dagen wordt
+   opgezegd.
 3. Wie wordt eigenaar van de hosting, de domeinnaam en het GitHub-account? Bij voorkeur
    een account van de vereniging, niet van één persoon.
 4. Wie (minimaal twee mensen) wordt technisch aanspreekpunt en leert het onderhoud?
