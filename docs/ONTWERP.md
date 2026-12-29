@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Status** | Concept, ter bespreking in het bestuur |
-| **Versie** | 0.6, 28 december 2026 |
+| **Versie** | 0.7, 28 december 2026 |
 | **Opgesteld door** | Claude (AI-assistent), in opdracht van een bestuurslid |
 
 Dit document beschrijft de technische keuzes voor een nieuwe website met uitleensysteem: welke
@@ -159,21 +159,12 @@ alternatief.
 
 ## 7. Openstaande IT-punten
 
-Uit een kritische review van de proefversie. Punten 1–5 moeten opgelost zijn vóór livegang.
+Uit een kritische review van de proefversie. Staat niet meer in dit document, maar als issues in
+GitHub, met het label `technisch` en, voor de 5 punten die vóór livegang klaar moeten zijn, ook
+het label `kritiek`:
 
-| # | Punt | Ernst | Wat er nodig is |
-|---|---|---|---|
-| 1 | Database-wijzigingen niet veilig: het enige script wist alle tabellen | 🔴 | Genummerde wijzigingsscripts die één keer en in volgorde draaien; wis-commando weigert op de live-server |
-| 2 | Eén gedeeld wachtwoord, onbeperkt proberen, sessie verloopt niet | 🔴 | Persoonlijke accounts, versleutelde wachtwoorden, blokkade, time-out; eventueel tweestapsverificatie |
-| 3 | Geen foutafhandeling en geen bewaking | 🔴 | Nette foutpagina's, logbestand, gratis uptime-check die mailt |
-| 4 | Veiligheid hangt af van de instelling van de webmap bij de hoster | 🔴 | Controleren in de proefmaand; app ook veilig maken als het niet kan |
-| 5 | Geen eigen back-up, herstel nooit geoefend | 🔴 | Wekelijkse eigen back-up, herstelprocedure, één keer oefenen |
-| 6 | Online zetten is handwerk, geen testsite | 🟠 | Vaste procedure vanuit GitHub, terug naar vorige versie mogelijk, apart testadres |
-| 7 | Tests draaien niet automatisch | 🟠 | Automatische tests op GitHub op alle ondersteunde PHP-versies |
-| 8 | Lokaal SQLite, online MySQL | 🟠 | Overwegen: ook in de testomgeving MySQL |
-| 9 | HTTPS niet afgedwongen, geen beveiligingsheaders | 🟠 | Toevoegen |
-| 10 | AVG: geen vastlegging van wijzigingen, geen verwerkersovereenkomst | 🟠 | Toevoegen en regelen |
-| 11 | Kennis bij weinig mensen | 🟠 | Eenvoud houden, onderhoudshandleiding, minstens twee mensen ingewerkt |
+- 📋 Alle issues: https://github.com/jeroenjac/spel/issues
+- 🔴 Kritiek, vóór livegang (milestone "testversie online"): https://github.com/jeroenjac/spel/milestone/1
 
 ## 8. Beheer en onderhoud na de bouw
 
