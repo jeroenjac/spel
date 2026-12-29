@@ -20,14 +20,43 @@
       <input type="hidden" name="member_id" value="<?= e($member['id']) ?>">
       <input type="hidden" name="next" value="<?= e(current_page()) ?>">
       <label>Speelgoed
-        <select name="toy_id" required>
-          <option value="">Kies beschikbaar speelgoed…</option>
-          <?php foreach ($available as $t): ?><option value="<?= e($t['id']) ?>"><?= e($t['code']) ?> · <?= e($t['name']) ?></option><?php endforeach ?>
-        </select>
+        <input type="text" id="toy-search" placeholder="Typ een code of naam…" autocomplete="off" required>
+        <input type="hidden" name="toy_id" id="toy-search-id">
       </label>
+      <ul class="search-results" id="toy-search-results"></ul>
       <button>Uitlenen (<?= (int)config()['loan_days'] ?> dagen)</button>
     </form>
   </section>
+  <script>
+  (function () {
+    var toys = <?= json_encode(array_map(
+        fn($t) => ['id' => (int)$t['id'], 'label' => $t['code'] . ' · ' . $t['name']],
+        $available
+    ), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) ?>;
+    var input = document.getElementById('toy-search');
+    var hidden = document.getElementById('toy-search-id');
+    var list = document.getElementById('toy-search-results');
+
+    input.addEventListener('input', function () {
+      hidden.value = '';
+      var q = input.value.trim().toLowerCase();
+      list.innerHTML = '';
+      if (!q) return;
+      toys.filter(function (t) { return t.label.toLowerCase().includes(q); })
+        .slice(0, 15)
+        .forEach(function (t) {
+          var li = document.createElement('li');
+          li.textContent = t.label;
+          li.addEventListener('click', function () {
+            input.value = t.label;
+            hidden.value = t.id;
+            list.innerHTML = '';
+          });
+          list.appendChild(li);
+        });
+    });
+  })();
+  </script>
   <?php endif ?>
 </div>
 

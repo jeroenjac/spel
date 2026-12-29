@@ -34,10 +34,10 @@
         <input type="hidden" name="toy_id" value="<?= e($toy['id']) ?>">
         <input type="hidden" name="next" value="<?= e(current_page()) ?>">
         <label>Aan lid
-          <select name="member_id" required>
-            <option value="">Kies een lid…</option>
-            <?php foreach ($members as $m): ?><option value="<?= e($m['id']) ?>"><?= e($m['name']) ?></option><?php endforeach ?>
-          </select>
+          <input type="text" name="member_id" list="members-list" placeholder="Typ een naam…" autocomplete="off" required>
+          <datalist id="members-list">
+            <?php foreach ($members as $m): ?><option value="<?= e($m['name']) ?> · #<?= e($m['id']) ?>"><?php endforeach ?>
+          </datalist>
         </label>
         <button>Uitlenen (<?= (int)config()['loan_days'] ?> dagen)</button>
       </form>
