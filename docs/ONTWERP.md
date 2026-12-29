@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Status** | Concept, ter bespreking in het bestuur |
-| **Versie** | 0.9, 29 december 2026 |
+| **Versie** | 0.10, 29 december 2026 |
 | **Opgesteld door** | Claude (AI-assistent), in opdracht van een bestuurslid |
 
 Dit document beschrijft de technische keuzes voor een nieuwe website met uitleensysteem: welke
@@ -115,17 +115,23 @@ verschil is klein.
 | | Cloud86 Start | Hetzner Webhosting S | netcup Webhosting 1000 |
 |---|---|---|---|
 | Land datacenter | Nederland (Groningen) | Duitsland / Finland | Duitsland / Oostenrijk |
-| Prijs per jaar (indicatie) | ca. €35,40 voor een jaar, na een proefmaand van enkele euro's | ca. €20–23 + €8 eenmalig | ca. €27, inclusief domein |
+| Prijs per jaar (indicatie) | ca. €35,40 voor een jaar, na een proefmaand van enkele euro's (btw onduidelijk, zie hieronder) | ca. €20–23 + €8 eenmalig | ca. €27, inclusief domein |
 | SSH-toegang | ✅ | ❌ | ✅ |
 | Beheeromgeving | Plesk (gebruiksvriendelijk) | konsoleH | WCP (wat stroever) |
 | Domeinnaam | apart | apart (ca. €10–15/jaar) | inbegrepen |
 
 Prijzen komen uit vergelijkingssites en moeten op de sites van de hosters zelf gecontroleerd
-worden. Alle prijzen excl. btw, tenzij anders vermeld.
+worden. Of de genoemde prijzen in- of exclusief btw zijn, is (nog) niet geverifieerd — controleer
+dit bij het bestellen zelf, of vraag het na bij de hoster.
 
 **Advies:** begin met **een proefmaand bij Cloud86 Start** (enkele euro's, maandelijks opzegbaar).
-Gaan we door, dan geldt in principe een jaarcontract (ca. €35,40). Cloud86 heeft SSH en Plesk, en
-de installatie-instructies zijn daarop afgestemd. Valt het tegen, dan is Hetzner het alternatief.
+Gaan we door, dan geldt in principe een jaarcontract (ca. €35,40, btw-status onduidelijk). Cloud86
+heeft SSH en Plesk, en de installatie-instructies zijn daarop afgestemd. Valt het tegen, dan is
+Hetzner het alternatief.
+
+Bij het bestellen vraagt Cloud86 om een domeinnaam: kies daar "een domein dat ik al heb" en vul
+`speelotheekmm.com` in. Dat hoeft niet meteen verhuisd te worden (dat kan later via "Mijn
+Cloud86") — de echte verhuizing van het domein is pas stap 5 in het stappenplan.
 
 **Wat we in de proefmaand controleren** (dit kon niet op afstand worden nagegaan):
 
