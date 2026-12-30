@@ -2,7 +2,7 @@
 <div class="stats">
   <a class="stat" href="<?= e(url('toys')) ?>"><strong><?= e($stats['toys']) ?></strong>speelgoed</a>
   <a class="stat" href="<?= e(url('loans')) ?>"><strong><?= e($stats['on_loan']) ?></strong>uitgeleend</a>
-  <div class="stat"><strong><?= e($stats['in_repair']) ?></strong>in reparatie</div>
+  <a class="stat" href="<?= e(url('toys', ['status' => 'reparatie'])) ?>"><strong><?= e($stats['in_repair']) ?></strong>in reparatie</a>
   <a class="stat" href="<?= e(url('members')) ?>"><strong><?= e($stats['members']) ?></strong>actieve leden</a>
 </div>
 

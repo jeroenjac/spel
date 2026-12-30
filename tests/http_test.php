@@ -114,6 +114,9 @@ check(open_loan(1) !== null, 'zonder opmerking niet teruggebracht');
 post_form("/beheer/index.php?p=loan_return&id={$loan['id']}", ['complete' => '0', 'return_notes' => 'brug kapot', 'to_repair' => '1']);
 check(q_one('SELECT status FROM toys WHERE id = 1')['status'] === 'reparatie', 'op reparatie gezet');
 check(str_contains(post_form('/beheer/index.php?p=loan_create', ['toy_id' => 1, 'member_id' => 2]), 'kan niet uitgeleend worden'), 'reparatie niet uit te lenen');
+$html = get('/beheer/index.php?p=toys&status=reparatie');
+check(str_contains($html, 'Houten treinset') && !str_contains($html, 'Ganzenbord'), 'speelgoed filteren op status in reparatie');
+check(str_contains(get('/beheer/index.php?p=dashboard'), 'p=toys&amp;status=reparatie'), 'dashboard: tegel "in reparatie" linkt naar het filter');
 
 // Verlengen (issue #20): standaard vanaf vandaag, niet vanaf de huidige einddatum, en zelf te kiezen
 post_form('/beheer/index.php?p=loan_extend&id=' . open_loan(2)['id'], []);
