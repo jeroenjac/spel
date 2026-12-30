@@ -296,6 +296,12 @@ function page_loans(): void
     render('loans/index', ['loans' => q_all(OPEN_LOANS_SQL . ' ORDER BY l.due_on')], 'Uitgeleend');
 }
 
+/** Teruggeefdatum uit het formulier, of anders vandaag + de ingestelde termijn. */
+function resolve_due_on(?string $posted): string
+{
+    return ($posted && $posted >= today()) ? $posted : add_days(today(), (int)config()['loan_days']);
+}
+
 function page_loan_create(): void
 {
     if (!is_post()) not_found();
@@ -304,10 +310,7 @@ function page_loan_create(): void
     $toy = q_one('SELECT * FROM toys WHERE id = ?', [(int)post('toy_id')]);
     $member = q_one('SELECT * FROM members WHERE id = ?', [(int)post('member_id')]);
 
-    $dueOn = post_or_null('due_on');
-    if (!$dueOn || $dueOn < today()) {
-        $dueOn = add_days(today(), (int)config()['loan_days']);
-    }
+    $dueOn = resolve_due_on(post_or_null('due_on'));
 
     if (!$toy || !$member) {
         flash('Kies een speelgoed én een lid.', 'error');
@@ -356,7 +359,7 @@ function page_loan_extend(): void
     if (!is_post()) not_found();
     check_csrf();
     $loan = find_open_loan();
-    $due = add_days(max($loan['due_on'], today()), (int)config()['loan_days']);
+    $due = resolve_due_on(post_or_null('due_on'));
     q('UPDATE loans SET due_on = ?, extensions = extensions + 1 WHERE id = ?', [$due, $loan['id']]);
     flash("{$loan['toy_name']} verlengd tot " . datum($due) . '.');
     redirect_back(url('loans'));

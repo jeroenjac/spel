@@ -115,10 +115,11 @@ post_form("/beheer/index.php?p=loan_return&id={$loan['id']}", ['complete' => '0'
 check(q_one('SELECT status FROM toys WHERE id = 1')['status'] === 'reparatie', 'op reparatie gezet');
 check(str_contains(post_form('/beheer/index.php?p=loan_create', ['toy_id' => 1, 'member_id' => 2]), 'kan niet uitgeleend worden'), 'reparatie niet uit te lenen');
 
-// Verlengen
-$before = open_loan(4)['due_on'];
-post_form('/beheer/index.php?p=loan_extend&id=' . open_loan(4)['id'], []);
-check(open_loan(4)['due_on'] === add_days(max($before, today()), 21), 'verlengen');
+// Verlengen (issue #20): standaard vanaf vandaag, niet vanaf de huidige einddatum, en zelf te kiezen
+post_form('/beheer/index.php?p=loan_extend&id=' . open_loan(2)['id'], []);
+check(open_loan(2)['due_on'] === add_days(today(), 21), 'verlengen: standaard vanaf vandaag, niet vanaf de oude einddatum');
+post_form('/beheer/index.php?p=loan_extend&id=' . open_loan(4)['id'], ['due_on' => add_days(today(), 45)]);
+check(open_loan(4)['due_on'] === add_days(today(), 45), 'verlengen met eigen datum');
 check((int)open_loan(4)['extensions'] === 1, 'verlengen telt het aantal verlengingen');
 
 // Leden

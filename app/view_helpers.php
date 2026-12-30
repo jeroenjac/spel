@@ -29,6 +29,7 @@ function loan_actions(int $loanId): string
         . '<form method="post" action="' . e(url('loan_extend', ['id' => $loanId])) . '" class="inline">'
         . csrf_field()
         . '<input type="hidden" name="next" value="' . e(current_page()) . '">'
+        . '<input type="date" name="due_on" value="' . e(add_days(today(), (int)config()['loan_days'])) . '" required>'
         . '<button class="small secondary">Verlengen</button></form>';
 }
 
