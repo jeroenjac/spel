@@ -17,6 +17,7 @@
         <span><strong><?= e($c['site_name']) ?></strong><small><?= e($c['tagline']) ?></small></span>
       </a>
       <nav class="site-nav">
+        <a class="button secondary" href="https://speelotheekmm.com" target="_blank" rel="noopener">← Terug naar speelotheekmm.com</a>
         <a class="button" href="beheer/">Naar het uitleensysteem →</a>
       </nav>
     </div>
