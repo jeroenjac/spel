@@ -71,6 +71,7 @@ function page_toys(): void
     $search = trim((string)($_GET['q'] ?? ''));
     $category = (string)($_GET['categorie'] ?? '');
     $availableOnly = ($_GET['beschikbaar'] ?? '') === '1';
+    $status = (string)($_GET['status'] ?? '');
 
     $sql = TOYS_SQL . " WHERE t.status <> 'afgevoerd'";
     $params = [];
@@ -84,6 +85,10 @@ function page_toys(): void
     }
     if ($availableOnly) {
         $sql .= " AND l.id IS NULL AND t.status = 'actief'";
+    }
+    if (isset(TOY_STATUSES[$status])) {
+        $sql .= ' AND t.status = ?';
+        $params[] = $status;
     }
     render('toys/index', [
         'toys' => q_all($sql . ' ORDER BY t.code', $params),
