@@ -1,77 +1,14 @@
 <?php
 declare(strict_types=1);
 // De publieke website. Elke functie hoort bij een ?p=... in de URL (zie public/index.php).
+// Uitgeklede testversie: alleen het assortiment. De rest van de website blijft voorlopig
+// bij WordPress (zie docs/WERKWIJZE-EN-STAPPENPLAN.md, stappen 3-4).
 
-const SITE_PAGES = [
-    'home' => 'Welkom',
-    'agenda' => 'Agenda',
-    'hoe-werkt-het' => 'Hoe werkt het',
-    'speelgoed' => 'Speelgoed',
-    'nieuws' => 'Nieuws',
-    'vrijwilligers' => 'Vrijwilligers',
-    'contact' => 'Contact',
-];
 const TOYS_PER_PAGE = 48;
 
 function site_page(string $view, string $title, array $vars = []): void
 {
     render("site/$view", $vars, $title, 'site/layout');
-}
-
-/**
- * De komende openingsdagen, met eventuele sluiting of activiteit uit de agenda erbij.
- * Geeft een lijst met ['date' => ..., 'open' => bool, 'notes' => [...]] terug.
- */
-function upcoming_schedule(int $weeks = 8): array
-{
-    $from = today();
-    $until = add_days($from, 7 * $weeks);
-    $events = [];
-    foreach (q_all('SELECT * FROM events WHERE event_date BETWEEN ? AND ? ORDER BY event_date, id', [$from, $until]) as $ev) {
-        $events[$ev['event_date']][] = $ev;
-    }
-    $days = [];
-    foreach (opening_days_between($from, $until) as $date) {
-        $days[$date] = ['date' => $date, 'open' => true, 'regular' => true, 'notes' => []];
-    }
-    foreach ($events as $date => $list) {
-        $days[$date] ??= ['date' => $date, 'open' => true, 'regular' => false, 'notes' => []];
-        foreach ($list as $ev) {
-            if ((int)$ev['closed']) {
-                $days[$date]['open'] = false;
-            }
-            $days[$date]['notes'][] = $ev['title'];
-        }
-    }
-    ksort($days);
-    // Een extra activiteit op een andere dag dan de openingsdag is geen opening, maar wel een agendapunt.
-    return array_values($days);
-}
-
-function published_news(int $limit = 100): array
-{
-    return q_all('SELECT * FROM news WHERE published_on <= ? ORDER BY published_on DESC, id DESC LIMIT ' . (int)$limit, [today()]);
-}
-
-// ---------------------------------------------------------------- pagina's
-
-function site_home(): void
-{
-    $schedule = upcoming_schedule(6);
-    $next = null;
-    foreach ($schedule as $day) {
-        if ($day['open'] && $day['regular']) { $next = $day; break; }
-    }
-    site_page('home', 'Welkom', [
-        'next' => $next,
-        'news' => published_news(3),
-        'toyCount' => q("SELECT COUNT(*) FROM toys WHERE status <> 'afgevoerd'")->fetchColumn(),
-    ]);
-}
-
-function site_agenda(): void
-{
-    site_page('agenda', 'Agenda', ['schedule' => upcoming_schedule(12)]);
 }
 
 function site_toys(): void
@@ -112,17 +49,3 @@ function site_toys(): void
                                GROUP BY category ORDER BY category"),
     ]);
 }
-
-function site_news(): void
-{
-    if (isset($_GET['id'])) {
-        $item = q_one('SELECT * FROM news WHERE id = ? AND published_on <= ?', [(int)$_GET['id'], today()]) ?? not_found();
-        site_page('news_item', $item['title'], ['item' => $item]);
-        return;
-    }
-    site_page('news', 'Nieuws', ['items' => published_news()]);
-}
-
-function site_how(): void { site_page('how', 'Hoe werkt het'); }
-function site_volunteers(): void { site_page('volunteers', 'Vrijwilligers'); }
-function site_contact(): void { site_page('contact', 'Contact'); }

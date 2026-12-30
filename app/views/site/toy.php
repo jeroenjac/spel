@@ -20,6 +20,6 @@
       <h3>Wat zit erin?</h3>
       <ul><?php foreach ($parts as $part): ?><li><?= e($part) ?></li><?php endforeach ?></ul>
     <?php endif ?>
-    <p class="hint">Lenen kan op zaterdagochtend in de bibliotheek. <a href="<?= e(url('hoe-werkt-het')) ?>">Hoe werkt het?</a></p>
+    <p class="hint">Lenen kan op zaterdagochtend in de bibliotheek.</p>
   </div>
 </article>

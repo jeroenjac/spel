@@ -20,8 +20,6 @@ foreach ([
     'toys', 'toy', 'toy_new', 'toy_edit',
     'members', 'member', 'member_new', 'member_edit',
     'loans', 'loan_create', 'loan_return', 'loan_extend',
-    'news', 'news_new', 'news_edit', 'news_delete',
-    'events', 'event_create', 'event_delete',
     'stats',
 ] as $name) {
     $routes[$name] = 'page_' . $name;

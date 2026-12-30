@@ -145,15 +145,8 @@ post_form('/beheer/index.php?p=toy_edit&id=3', ['code' => 'SP-003', 'name' => 'K
 clearstatcache();
 check(q_one('SELECT image FROM toys WHERE id = 3')['image'] === null && !is_file(upload_dir('speelgoed') . "/$img"), 'foto verwijderen');
 
-// Nieuws en agenda in het beheer
-check(str_contains(post_form('/beheer/index.php?p=news_new', ['title' => 'Sinterklaas', 'body' => 'De Sint komt!', 'published_on' => today()]), 'Bericht geplaatst'), 'nieuwsbericht plaatsen');
-$sat = opening_days_between(add_days(today(), 1), add_days(today(), 30));
-post_form('/beheer/index.php?p=event_create', ['event_date' => $sat[0], 'until' => $sat[1], 'title' => 'Kerstvakantie', 'closed' => '1']);
-check((int)q('SELECT COUNT(*) FROM events WHERE closed = 1')->fetchColumn() === 2, 'vakantie als periode toevoegen');
-post_form('/beheer/index.php?p=event_create', ['event_date' => $sat[2], 'title' => 'Voorlezen']);
-
-// Publieke website
-foreach (['', '?p=agenda', '?p=hoe-werkt-het', '?p=speelgoed', '?p=speelgoed&id=1', '?p=nieuws', '?p=vrijwilligers', '?p=contact'] as $q) {
+// Publieke website (uitgeklede versie: alleen het assortiment)
+foreach (['', '?p=speelgoed', '?p=speelgoed&id=1'] as $q) {
     [$status, $body] = request('GET', "/index.php$q");
     check($status === 200 && !str_contains($body, 'Fatal error') && !str_contains($body, 'Warning'), "website $q laadt");
 }
@@ -164,12 +157,7 @@ $html = get('/index.php?p=speelgoed&beschikbaar=1');
 check(!str_contains($html, 'Ganzenbord') && str_contains($html, 'Knikkerbaan'), 'website: alleen beschikbaar');
 check(str_contains(get('/index.php?p=speelgoed&id=4'), 'uitgeleend'), 'website: uitgeleend zichtbaar');
 check(!str_contains(get('/index.php?p=speelgoed'), 'Familie'), 'website: geen ledennamen zichtbaar');
-$html = get('/index.php?p=nieuws');
-check(str_contains($html, 'Sinterklaas') && !str_contains($html, 'Toekomstig bericht'), 'website: alleen gepubliceerd nieuws');
-check(str_contains(get('/index.php?p=nieuws&id=1'), '<a href="https://example.org"'), 'website: links in nieuws klikbaar');
-$html = get('/index.php?p=agenda');
-check(substr_count($html, 'Gesloten: Kerstvakantie') === 2 && str_contains($html, 'Voorlezen'), 'website: agenda met sluitingen en activiteit');
-check(str_contains(get('/index.php'), 'Eerstvolgende keer open'), 'website: voorpagina toont volgende opening');
+check(str_contains(get('/index.php'), 'Naar het uitleensysteem'), 'website: link naar beheer zichtbaar');
 
 // Statistieken
 foreach (['', '&periode=3', '&periode=alles&sort=bezetting&toon=alles', '&categorie=Puzzels&sort=naam', '&periode=onzin&sort=onzin'] as $q) {
