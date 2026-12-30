@@ -25,7 +25,7 @@
       </label>
       <ul class="search-results" id="toy-search-results"></ul>
       <label>Terug op
-        <input type="date" name="due_on" value="<?= e(add_days(today(), (int)config()['loan_days'])) ?>" required>
+        <input type="date" name="due_on" value="<?= e(add_days(today(), (int)config()['loan_days'])) ?>" onclick="this.showPicker && this.showPicker()" required>
       </label>
       <button>Uitlenen</button>
     </form>
