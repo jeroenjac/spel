@@ -38,7 +38,10 @@
           <input type="hidden" name="member_id" id="member-search-id">
         </label>
         <ul class="search-results" id="member-search-results"></ul>
-        <button>Uitlenen (<?= (int)config()['loan_days'] ?> dagen)</button>
+        <label>Terug op
+          <input type="date" name="due_on" value="<?= e(add_days(today(), (int)config()['loan_days'])) ?>" required>
+        </label>
+        <button>Uitlenen</button>
       </form>
       <script>
       (function () {

@@ -96,6 +96,12 @@ post_form('/beheer/index.php?p=loan_create', ['toy_id' => 5, 'member_id' => 3]);
 $loan = open_loan(5);
 check($loan !== null && $loan['due_on'] === add_days(today(), 21), 'uitlenen met termijn van 21 dagen');
 check(str_contains(post_form('/beheer/index.php?p=loan_create', ['toy_id' => 5, 'member_id' => 1]), 'al uitgeleend'), 'dubbel uitlenen geweigerd');
+
+// Uitleentermijn aanpasbaar (issue #20)
+post_form('/beheer/index.php?p=loan_create', ['toy_id' => 2, 'member_id' => 3, 'due_on' => add_days(today(), 7)]);
+check(open_loan(2)['due_on'] === add_days(today(), 7), 'uitlenen met aangepaste termijn');
+post_form('/beheer/index.php?p=loan_create', ['toy_id' => 3, 'member_id' => 3, 'due_on' => add_days(today(), -5)]);
+check(open_loan(3)['due_on'] === add_days(today(), 21), 'datum in het verleden valt terug op standaardtermijn');
 post_form("/beheer/index.php?p=loan_return&id={$loan['id']}", ['complete' => '1']);
 check(open_loan(5) === null, 'terugbrengen');
 post_form('/beheer/index.php?p=loan_create', ['toy_id' => 5, 'member_id' => 1]);

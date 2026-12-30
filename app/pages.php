@@ -304,6 +304,11 @@ function page_loan_create(): void
     $toy = q_one('SELECT * FROM toys WHERE id = ?', [(int)post('toy_id')]);
     $member = q_one('SELECT * FROM members WHERE id = ?', [(int)post('member_id')]);
 
+    $dueOn = post_or_null('due_on');
+    if (!$dueOn || $dueOn < today()) {
+        $dueOn = add_days(today(), (int)config()['loan_days']);
+    }
+
     if (!$toy || !$member) {
         flash('Kies een speelgoed én een lid.', 'error');
     } elseif ($toy['status'] !== 'actief') {
@@ -313,7 +318,7 @@ function page_loan_create(): void
     } else {
         try {
             q('INSERT INTO loans (toy_id, member_id, loaned_on, due_on, open_toy_id) VALUES (?, ?, ?, ?, ?)',
-              [$toy['id'], $member['id'], today(), add_days(today(), (int)config()['loan_days']), $toy['id']]);
+              [$toy['id'], $member['id'], today(), $dueOn, $toy['id']]);
             flash("{$toy['name']} uitgeleend aan {$member['name']}.");
         } catch (PDOException $e) {
             if (!is_duplicate($e)) throw $e;
