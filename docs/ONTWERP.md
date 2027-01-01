@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Status** | Concept, ter bespreking in het bestuur |
-| **Versie** | 0.11, 29 december 2026 |
+| **Versie** | 0.12, 1 januari 2027 |
 | **Opgesteld door** | Claude (AI-assistent), in opdracht van een bestuurslid |
 
 Dit document beschrijft de technische keuzes voor een nieuwe website met uitleensysteem: welke
@@ -115,15 +115,14 @@ verschil is klein.
 | | Cloud86 Start | Hetzner Webhosting S | netcup Webhosting 1000 |
 |---|---|---|---|
 | Land datacenter | Nederland (Groningen) | Duitsland / Finland | Duitsland / Oostenrijk |
-| Prijs per jaar (indicatie) | €35,40 in het eerste jaar, €47,40 vanaf jaar 2 (12 maanden; waarschijnlijk excl. btw) | ca. €20–23 + €8 eenmalig | ca. €27, inclusief domein |
+| Prijs per jaar (indicatie) | €35,40 in het eerste jaar, €47,40 vanaf jaar 2 (12 maanden; excl. btw — incl. 21% btw: €42,83 resp. €57,35) | ca. €20–23 + €8 eenmalig | ca. €27, inclusief domein |
 | SSH-toegang | ✅ | ❌ | ✅ |
 | Beheeromgeving | Plesk (gebruiksvriendelijk) | konsoleH | WCP (wat stroever) |
 | Domeinnaam | apart | apart (ca. €10–15/jaar) | inbegrepen |
 
 Prijzen komen uit vergelijkingssites en moeten op de sites van de hosters zelf gecontroleerd
-worden. Of de genoemde prijzen in- of exclusief btw zijn, is niet met zekerheid geverifieerd (bij
-Cloud86 waarschijnlijk excl. btw) — controleer dit bij het bestellen zelf, of vraag het na bij de
-hoster.
+worden. Bij Cloud86 zijn de genoemde prijzen bevestigd excl. btw (vermeld op cloud86.io); voor
+de andere twee is dit niet apart geverifieerd.
 
 **Advies:** begin bij **Cloud86 Start** met de **proefperiode van 30 dagen**. Let op: dit gaat
 na die 30 dagen automatisch over in een **jaarcontract dat niet tussentijds opzegbaar is**
