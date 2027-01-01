@@ -16,6 +16,8 @@
         <img src="<?= e(asset('assets/logo.png')) ?>" alt="" width="56" height="56">
         <span><strong><?= e($c['site_name']) ?></strong><small><?= e($c['tagline']) ?></small></span>
       </a>
+      <input type="checkbox" id="menu-toggle" hidden>
+      <label for="menu-toggle" class="menu-button" aria-label="Menu">☰</label>
       <nav class="site-nav">
         <a class="button secondary" href="https://speelotheekmm.com" target="_blank" rel="noopener">← Terug naar speelotheekmm.com</a>
         <a class="button" href="beheer/">Naar het uitleensysteem →</a>
