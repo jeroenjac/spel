@@ -12,3 +12,12 @@
    vragen.** Laat achteraf kort zien wat je hebt gedaan (en hoe getest), zodat er kan worden
    bijgestuurd. Dit geldt niet voor `main` en niet voor iets dat naar het bestuur of leden gaat —
    daar blijven punt 1 t/m 4 gelden.
+6. **GitHub-issues sluiten gebeurt pas zodra de fix op `main` staat** (kan later wijzigen, bv.
+   zodra een push naar `main` ook de site bij de hoster bijwerkt).
+   - Bij iets zichtbaars/functioneels (zoals een feature of bug die jij zelf beoordeelt) wacht ik
+     eerst op jouw expliciete bevestiging dat het werkt. Die bevestiging mag gebaseerd zijn op een
+     test op de werk- of preview-branch (bijv. in een Codespace) — dat hoeft niet apart nog eens
+     op `main`. Zodra je bevestigt, push ik de wijziging (als dat nog niet gebeurd was) naar
+     `main`, en sluit ik het issue pas dan.
+   - Bij iets puur intern zonder zichtbaar gedrag volstaat dat de geautomatiseerde tests slagen;
+     ik zet het dan zelf door naar `main` en sluit het issue.
