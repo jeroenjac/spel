@@ -77,3 +77,10 @@ this after any change; all tests must pass before anything reaches `main`.
   news/agenda) for an early public preview; never merges back into `main`.
 
 See `AGENTS.md` for what may be pushed where, and when.
+
+## Keeping this document accurate
+
+When changing application structure, request flow, configuration, data model or testing
+procedures, update this document if the documented behaviour or structure changes.
+
+Do not document planned or hypothetical functionality as if it already exists.
