@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Status** | Concept, ter bespreking in het bestuur |
-| **Versie** | 0.11, 29 december 2026 |
+| **Versie** | 0.13, 1 januari 2027 |
 | **Opgesteld door** | Claude (AI-assistent), in opdracht van een bestuurslid |
 
 Dit document beschrijft de technische keuzes voor een nieuwe website met uitleensysteem: welke
@@ -115,15 +115,14 @@ verschil is klein.
 | | Cloud86 Start | Hetzner Webhosting S | netcup Webhosting 1000 |
 |---|---|---|---|
 | Land datacenter | Nederland (Groningen) | Duitsland / Finland | Duitsland / Oostenrijk |
-| Prijs per jaar (indicatie) | €35,40 in het eerste jaar, €47,40 vanaf jaar 2 (12 maanden; waarschijnlijk excl. btw) | ca. €20–23 + €8 eenmalig | ca. €27, inclusief domein |
+| Prijs per jaar (indicatie) | €35,40 in het eerste jaar, €47,40 vanaf jaar 2 (12 maanden; excl. btw — incl. 21% btw: €42,83 resp. €57,35) | ca. €20–23 + €8 eenmalig | ca. €27, inclusief domein |
 | SSH-toegang | ✅ | ❌ | ✅ |
 | Beheeromgeving | Plesk (gebruiksvriendelijk) | konsoleH | WCP (wat stroever) |
 | Domeinnaam | apart | apart (ca. €10–15/jaar) | inbegrepen |
 
 Prijzen komen uit vergelijkingssites en moeten op de sites van de hosters zelf gecontroleerd
-worden. Of de genoemde prijzen in- of exclusief btw zijn, is niet met zekerheid geverifieerd (bij
-Cloud86 waarschijnlijk excl. btw) — controleer dit bij het bestellen zelf, of vraag het na bij de
-hoster.
+worden. Bij Cloud86 zijn de genoemde prijzen bevestigd excl. btw (vermeld op cloud86.io); voor
+de andere twee is dit niet apart geverifieerd.
 
 **Advies:** begin bij **Cloud86 Start** met de **proefperiode van 30 dagen**. Let op: dit gaat
 na die 30 dagen automatisch over in een **jaarcontract dat niet tussentijds opzegbaar is**
@@ -148,8 +147,30 @@ Cloud86") — de echte verhuizing van het domein is pas stap 5 in het stappenpla
 - [ ] Geplande taken (cronjobs) zijn mogelijk (voor [issue #2](https://github.com/jeroenjac/spel/issues/2)).
 - [ ] Mail versturen vanaf ons eigen domein werkt, met SPF/DKIM (voor [issue #2](https://github.com/jeroenjac/spel/issues/2)).
 - [ ] Uploadlimiet en geheugenlimiet van PHP zijn voldoende voor foto's (voor [issue #1](https://github.com/jeroenjac/spel/issues/1)).
+- [ ] Plesk heeft de Git-extensie (voor deployen vanaf GitHub naar live, zie "Deployment" hieronder).
 
 **Domeinnaam:** `speelotheekmm.com` staat nu bij WordPress.com en moet verhuisd worden.
+
+### Deployment: van GitHub naar live
+
+Zodra er getest en gevalideerd wordt op de Cloud86-versie zelf (in plaats van op tijdelijke
+Codespaces), moet duidelijk zijn hoe code van GitHub naar de live site komt.
+
+**Voorstel:** Plesk's ingebouwde Git-extensie koppelen aan de branch `main`: elke keer dat
+`main` wordt bijgewerkt, haalt Plesk de nieuwste versie op (`git pull`), handmatig via een knop
+of automatisch via een webhook. Er is geen aparte build-stap nodig (geen Node/Composer), dus een
+`git pull` is voldoende om live te zetten.
+
+Dit is veilig omdat `config.php` (wachtwoorden) en `public/uploads/` (geüploade foto's) beide
+buiten git staan (`.gitignore`) — een `git pull` op de server raakt die dus nooit.
+
+**Nog open:**
+- Heeft het gekozen Cloud86-pakket de Git-extensie in Plesk?
+- Handmatig of automatisch deployen? Automatisch sluit aan bij de bestaande afspraak dat een
+  push naar `main` al expliciete goedkeuring vereist; in de eerste, kwetsbare fase kan een
+  handmatige deploy-knop als extra buffer dienen.
+- De MySQL-database en `config.php` op de server zelf moeten één keer handmatig worden
+  aangemaakt (bewust buiten git gehouden) — eenmalig werk zodra het account er is.
 
 ## 6. Niet-functionele eisen
 
