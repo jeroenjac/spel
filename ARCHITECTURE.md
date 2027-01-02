@@ -12,7 +12,8 @@ hosting decisions, see `docs/ONTWERP.md` (Dutch).
   toy/member pickers, client-side image resize before upload, date-picker-on-click) — added only
   for a specific, justified need, not as a general pattern.
 - This is deliberate: the whole app must fit comfortably on the smallest shared-hosting plan.
-  Do not introduce a framework, a package manager, or a build step.
+  These constraints are intentional and must be preserved. Do not introduce frameworks, Composer
+  dependencies, package managers or build steps without explicit user approval.
 
 ## Request flow
 
@@ -25,6 +26,12 @@ and a shared `dispatch()` helper that calls the matching function or renders a 4
 
 `url($page, $params)` builds links; `asset($path)` prefixes `ROOT_REL` (different per front
 controller, since `beheer/` is one directory deeper).
+
+Lifecycle of a request: the front controller runs first (in `beheer/`, it also checks the login
+session before anything else); `dispatch()` then picks the matching handler. That handler either
+processes a POST (checking a CSRF token, saving, then redirecting — the post/redirect/get
+pattern) or gathers data and calls `render($view, $data, $title)`, which includes the view
+template and wraps it in `views/layout.php`.
 
 ## Directory structure
 
@@ -59,9 +66,13 @@ by `git pull` never overwrites them.
 
 ## Data model
 
-Five tables (`database/schema.sql`): `members`, `toys` (with a `status`, e.g. available/on
-loan/in repair), `loans` (toy ↔ member, `due_on`), `news`, `events` (closures/activities on the
-public agenda).
+Five tables (`database/schema.sql`):
+
+- `members`: registered members.
+- `toys`: items available for lending (tracked via a `status`, e.g. available/on loan/in repair).
+- `loans`: connects a toy to a member and tracks the lending period and due date.
+- `news`: news articles.
+- `events`: closures and activities shown on the public agenda.
 
 ## Testing
 
@@ -72,9 +83,10 @@ this after any change; all tests must pass before anything reaches `main`.
 ## Branches
 
 - `main` — the full application.
-- `claude/charming-cori-ozmwcj` — AI working branch.
-- `preview/alleen-assortiment` — a deliberately stripped demo (assortment + admin only, no
-  news/agenda) for an early public preview; never merges back into `main`.
+- AI working branches — temporary branches used for development and experimentation.
+- `preview/alleen-assortiment` — a deliberately stripped demo for an early public preview.
+
+Current branch names are best tracked in GitHub itself, not in this document.
 
 See `AGENTS.md` for what may be pushed where, and when.
 
